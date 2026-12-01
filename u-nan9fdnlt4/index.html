@@ -10,7 +10,7 @@
     <title>كابيتانوا _ لإدارة المبيعات</title>
     <meta name="theme-color" content="#0a192f">
     <meta name="mobile-web-app-capable" content="yes">
-    <link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/favicon.png?v=1795646028079">
+    <link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/favicon.png?v=1796162692380">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -19,7 +19,7 @@
     <meta name="description" content="🤗🤗🤗🤗🤗🤗🤗🤗🤗🤗">
     <meta property="og:type" content="website">
     <meta property="og:title" content="كابيتانوا _ لإدارة المبيعات">
-    <meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1795646028079">
+    <meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1796162692380">
     <meta name="twitter:card" content="summary_large_image">
 
     <style>
@@ -121,11 +121,12 @@
         .cart-sheet-body { flex: 1; overflow-y: auto; padding: 10px 12px; min-height: 100px; }
         .cart-sheet-footer { padding: 12px; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); flex-shrink: 0; }
 
-        .cart-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); border-radius: 10px; padding: 9px 12px; margin-bottom: 6px; font-size: 0.8rem; color: #fff; }
+        .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 0.8rem; color: #fff; }
         .cart-row-name { flex: 1; min-width: 0; font-weight: 700; line-height: 1.35; word-break: break-word; overflow-wrap: break-word; }
         .cart-row-color { color: #60a5fa; font-size: 0.72rem; font-weight: 700; margin-right: 4px; display: inline-block; }
-        .cart-row-price { color: var(--orange); font-weight: 700; flex-shrink: 0; padding-top: 1px; }
-        .cart-row-remove { color: var(--red); cursor: pointer; font-size: 1rem; flex-shrink: 0; padding-top: 1px; }
+        .cart-row-remove { color: var(--red); cursor: pointer; font-size: 1rem; flex-shrink: 0; }
+        .item-price-input { width: 68px; background: rgba(15,23,42,0.95); border: 1.5px solid rgba(255,107,0,0.55); color: var(--orange); font-weight: 900; font-size: 0.8rem; padding: 4px 6px; border-radius: 8px; text-align: center; outline: none; flex-shrink: 0; }
+        .item-price-input:focus { border-color: var(--green); color: #34d399; }
 
         .total-bar-box { background: #1e293b; padding: 10px 14px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
         .total-bar-label { color: #fff; font-weight: 700; font-size: 0.85rem; }
@@ -194,11 +195,11 @@
     </style>
 
     <meta property="og:description" content="🤗🤗🤗🤗🤗🤗🤗🤗🤗🤗">
-    <meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1795646028079">
+    <meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1796162692380">
     <meta name="twitter:title" content="كابيتانوا _ لإدارة المبيعات">
     <meta name="twitter:description" content="🤗🤗🤗🤗🤗🤗🤗🤗🤗🤗">
     <meta property="og:url" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/">
-    <link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/apple-touch-icon.png?v=1795646028079">
+    <link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/apple-touch-icon.png?v=1796162692380">
 </head>
 <body>
 
@@ -342,13 +343,14 @@
 <div id="review-invoice-modal" class="modal-backdrop" style="z-index: 1400;">
     <div class="modal-glass" style="max-width: 440px; border: 1px solid rgba(16,185,129,0.4);">
         <h2 style="color: #10b981; margin-bottom: 4px;"><i class="fas fa-receipt"></i> مراجعة الفاتورة</h2>
-        <p id="review-wh-subtitle" style="text-align:center; color:#94a3b8; font-size:0.76rem; margin-bottom:12px;"></p>
-        <div style="max-height: 190px; overflow-y: auto; background: rgba(0,0,0,0.25); border-radius: 12px; padding: 8px; margin-bottom: 10px;">
-            <table style="width: 100%; color: white; border-collapse: collapse; font-size: 0.8rem;">
+        <p id="review-wh-subtitle" style="text-align:center; color:#94a3b8; font-size:0.76rem; margin-bottom:10px;"></p>
+        <div style="max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.25); border-radius: 12px; padding: 8px; margin-bottom: 10px;">
+            <table style="width: 100%; color: white; border-collapse: collapse; font-size: 0.78rem;">
                 <thead><tr style="border-bottom: 1px solid #334155; color: #ff6b00;">
-                    <th style="padding: 6px; text-align: right;">المنتج</th>
-                    <th style="padding: 6px; text-align: center;">العدد</th>
-                    <th style="padding: 6px; text-align: left;">الإجمالي</th>
+                    <th style="padding: 6px 4px; text-align: right;">المنتج</th>
+                    <th style="padding: 6px 4px; text-align: center;">سعر القطعة</th>
+                    <th style="padding: 6px 4px; text-align: center;">العدد</th>
+                    <th style="padding: 6px 4px; text-align: left;">الإجمالي</th>
                 </tr></thead>
                 <tbody id="review-items-body"></tbody>
             </table>
@@ -360,8 +362,8 @@
                 <input type="number" id="review-final-total" inputmode="decimal" min="0" oninput="updateReviewCalc()">
             </div>
             <div class="calc-box">
-                <label>المدفوع من العميل</label>
-                <input type="number" id="review-paid" inputmode="decimal" min="0" placeholder="لحساب الباقي..." oninput="updateReviewCalc()">
+                <label><i class="fas fa-user" style="color:#60a5fa;"></i> اسم الزبون</label>
+                <input type="text" id="review-customer-name" placeholder="اكتب اسم الزبون..." autocomplete="off">
             </div>
         </div>
 
@@ -369,10 +371,6 @@
             <div style="display: flex; justify-content: space-between; font-size: 1rem; font-weight: bold;">
                 <span style="color: #ff6b00;">المطلوب دفعه:</span>
                 <span id="review-total-price" style="color: #10b981;">0 ج.م</span>
-            </div>
-            <div id="review-change-row" style="display: none; justify-content: space-between; font-size: 0.88rem; font-weight: bold; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.12);">
-                <span style="color: #93c5fd;">الباقي للعميل:</span>
-                <span id="review-change-val" style="color: #34d399;">0 ج.م</span>
             </div>
         </div>
 
@@ -1002,6 +1000,18 @@
         }
     }
 
+    function updateCartTotalsOnly() {
+        const total = currentInvoiceItems.reduce((s, i) => s + (parseFloat(i.price) || 0), 0);
+        document.getElementById('invoice-total-price').innerText = `${total.toLocaleString()} ج.م`;
+        document.getElementById('invoice-total-price-bar').innerText = `${total.toLocaleString()} ج.م`;
+    }
+
+    function updateCartItemPrice(idx, val) {
+        if (!currentInvoiceItems[idx]) return;
+        currentInvoiceItems[idx].price = Math.max(0, parseFloat(val) || 0);
+        updateCartTotalsOnly();
+    }
+
     function updateInvoiceUI() {
         const selector = document.getElementById('product-selector');
         const term = (document.getElementById('modalSearchInput').value || '').trim();
@@ -1053,17 +1063,15 @@
         document.getElementById('cart-count-badge').innerText = currentInvoiceItems.length;
         document.getElementById('floating-cart-btn').classList.toggle('empty', !currentInvoiceItems.length);
 
-        const total = currentInvoiceItems.reduce((s, i) => s + i.price, 0);
         document.getElementById('cart-sheet-body').innerHTML = !currentInvoiceItems.length
             ? '<div style="text-align:center; color:#64748b; padding:30px 10px; font-size:0.85rem;">🛒<br>السلة فارغة</div>'
             : currentInvoiceItems.map((item, idx) => `
                 <div class="cart-row">
                     <i class="fas fa-times-circle cart-row-remove" onclick="removeItemFromInvoice(${idx})"></i>
-                    <span class="cart-row-price">${item.price} ج</span>
+                    <input type="number" class="item-price-input" inputmode="decimal" min="0" value="${item.price}" oninput="updateCartItemPrice(${idx}, this.value)" title="تعديل سعر هذا المنتج">
                     <span class="cart-row-name">${escapeHtml(item.name)}${item.colorName ? `<span class="cart-row-color">(${escapeHtml(item.colorName)})</span>` : ''}</span>
                 </div>`).join('');
-        document.getElementById('invoice-total-price').innerText = `${total.toLocaleString()} ج.م`;
-        document.getElementById('invoice-total-price-bar').innerText = `${total.toLocaleString()} ج.م`;
+        updateCartTotalsOnly();
     }
 
     function toggleColorExpand(id, ev) {
@@ -1103,48 +1111,62 @@
     function openCartSheet() { if (!currentInvoiceItems.length) return alert("السلة فارغة — اختر منتجاً أولاً"); pushBackState('cart-sheet'); document.getElementById('cart-sheet').classList.add('open'); }
     function closeCartSheet() { document.getElementById('cart-sheet').classList.remove('open'); }
 
-    // المراجعة والسعر النهائي وحاسبة الباقي
+    // المراجعة وتعديل سعر كل منتج لوحده + اسم الزبون
     function openReviewInvoiceModal() {
         if (!currentInvoiceItems.length) return alert("⚠️ السلة فارغة!");
         const grouped = {};
         reviewSubtotal = 0;
-        currentInvoiceItems.forEach(item => {
-            reviewSubtotal += item.price;
+        currentInvoiceItems.forEach((item, idx) => {
+            const p = parseFloat(item.price) || 0;
+            reviewSubtotal += p;
             const key = item.colorId ? `${item.id}-${item.colorId}` : `${item.id}`;
-            if (!grouped[key]) grouped[key] = { name: item.name, colorName: item.colorName, price: item.price, qty: 0 };
+            if (!grouped[key]) grouped[key] = { key, name: item.name, colorName: item.colorName, price: p, qty: 0, indices: [] };
             grouped[key].qty++;
+            grouped[key].indices.push(idx);
         });
         document.getElementById('review-items-body').innerHTML = Object.values(grouped).map(g => `
             <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
-                <td style="padding: 6px;">${escapeHtml(g.name)}${g.colorName ? ` <span style="color:#60a5fa; font-size:0.7rem;">(${escapeHtml(g.colorName)})</span>` : ''}</td>
-                <td style="padding: 6px; text-align: center;">${g.qty}</td>
-                <td style="padding: 6px; text-align: left; color:#10b981; font-weight:bold;">${(g.price * g.qty).toLocaleString()} ج</td>
+                <td style="padding: 6px 4px;">${escapeHtml(g.name)}${g.colorName ? ` <span style="color:#60a5fa; font-size:0.7rem;">(${escapeHtml(g.colorName)})</span>` : ''}</td>
+                <td style="padding: 6px 4px; text-align: center;">
+                    <input type="number" class="item-price-input" style="width:62px;" inputmode="decimal" min="0" value="${g.price}" oninput="updateReviewGroupPrice('${g.key}', this.value)">
+                </td>
+                <td style="padding: 6px 4px; text-align: center;">${g.qty}</td>
+                <td id="rev-sub-${g.key}" style="padding: 6px 4px; text-align: left; color:#10b981; font-weight:bold;">${(g.price * g.qty).toLocaleString()} ج</td>
             </tr>`).join('');
         document.getElementById('review-wh-subtitle').innerText = `المخزن: ${getActiveWarehouse().name}`;
         document.getElementById('review-final-total').value = reviewSubtotal;
-        document.getElementById('review-paid').value = '';
+        document.getElementById('review-customer-name').value = '';
         updateReviewCalc();
         setModal('review-invoice-modal', true);
         pushBackState('review-invoice');
+    }
+
+    function updateReviewGroupPrice(groupKey, newVal) {
+        const unitPrice = Math.max(0, parseFloat(newVal) || 0);
+        let groupQty = 0;
+        reviewSubtotal = 0;
+        currentInvoiceItems.forEach(item => {
+            const key = item.colorId ? `${item.id}-${item.colorId}` : `${item.id}`;
+            if (key === groupKey) {
+                item.price = unitPrice;
+                groupQty++;
+            }
+            reviewSubtotal += (parseFloat(item.price) || 0);
+        });
+        const cell = document.getElementById('rev-sub-' + groupKey);
+        if (cell) cell.innerText = `${(unitPrice * groupQty).toLocaleString()} ج`;
+        document.getElementById('review-final-total').value = reviewSubtotal;
+        updateReviewCalc();
+        updateCartTotalsOnly();
     }
 
     function updateReviewCalc() {
         const finalRaw = document.getElementById('review-final-total').value;
         const net = finalRaw === '' ? reviewSubtotal : Math.max(0, parseFloat(finalRaw) || 0);
         document.getElementById('review-total-price').innerText = `${net.toLocaleString()} ج.م`;
-
-        const paidRaw = document.getElementById('review-paid').value;
-        const changeRow = document.getElementById('review-change-row');
-        if (paidRaw !== '') {
-            const paid = parseFloat(paidRaw) || 0;
-            const diff = paid - net;
-            changeRow.style.display = 'flex';
-            document.getElementById('review-change-val').innerText = diff >= 0 ? `${diff.toLocaleString()} ج.م` : `متبقي ${Math.abs(diff).toLocaleString()} ج`;
-            document.getElementById('review-change-val').style.color = diff >= 0 ? '#34d399' : '#f87171';
-        } else changeRow.style.display = 'none';
     }
 
-    function closeReviewModal() { setModal('review-invoice-modal', false); }
+    function closeReviewModal() { setModal('review-invoice-modal', false); updateInvoiceUI(); }
 
     function finalizeSaleTransaction() {
         const inv = getActiveInventory();
@@ -1153,6 +1175,7 @@
         const date = now.toLocaleDateString('ar-EG');
         const time = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
         const invoiceId = 'INV_' + Date.now();
+        const customerName = (document.getElementById('review-customer-name').value || '').trim();
 
         const finalRaw = document.getElementById('review-final-total').value;
         const finalTotal = finalRaw === '' ? reviewSubtotal : Math.max(0, parseFloat(finalRaw) || 0);
@@ -1169,16 +1192,20 @@
             } else if (target.qty > 0) target.qty--;
 
             const isLast = idx === currentInvoiceItems.length - 1;
-            const itemFinalPrice = isLast ? Math.max(0, Math.round(finalTotal - distributedSum)) : Math.round(sold.price * factor);
+            const itemFinalPrice = (finalTotal === reviewSubtotal)
+                ? Math.round(sold.price)
+                : (isLast ? Math.max(0, Math.round(finalTotal - distributedSum)) : Math.round(sold.price * factor));
             distributedSum += itemFinalPrice;
 
-            sales.push({
+            const saleObj = {
                 id: Date.now() + idx + Math.floor(Math.random() * 10000),
                 invoiceId,
                 name: sold.colorName ? `${sold.name} (${sold.colorName})` : sold.name,
                 price: itemFinalPrice,
                 date, time
-            });
+            };
+            if (customerName) saleObj.customerName = customerName;
+            sales.push(saleObj);
         });
 
         currentInvoiceItems = [];
@@ -1189,7 +1216,7 @@
         showToast("✅ تم إتمام البيع بنجاح!");
     }
 
-    // التقارير والمرتجع (الأحدث فوق مع الحفاظ على الترقيم التسلسلي الحقيقي)
+    // التقارير والمرتجع (الأحدث فوق + عرض اسم الزبون)
     function generateFullReport() {
         const { activeWh, sales } = getActiveWarehouseTotals();
         const groupedByDay = {};
@@ -1198,9 +1225,10 @@
             day.total += s.price;
             const invKey = s.invoiceId || ('SINGLE_' + s.id);
             if (!day.invoices[invKey]) {
-                day.invoices[invKey] = { time: s.time || '---', total: 0, items: [] };
+                day.invoices[invKey] = { time: s.time || '---', customerName: s.customerName || '', total: 0, items: [] };
                 day.order.push(invKey);
             }
+            if (s.customerName && !day.invoices[invKey].customerName) day.invoices[invKey].customerName = s.customerName;
             day.invoices[invKey].items.push(s);
             day.invoices[invKey].total += s.price;
         });
@@ -1224,12 +1252,16 @@
                     const invObj = dayData.invoices[invKey];
                     const invNum = dayData.order.length - revIndex;
                     const isLast = revIndex === reversedOrder.length - 1;
+                    const custBadge = invObj.customerName
+                        ? `<span style="background:#eff6ff; color:#1d4ed8; padding:2px 8px; border-radius:8px; font-size:0.7rem; font-weight:800;"><i class="fas fa-user" style="font-size:0.62rem;"></i> ${escapeHtml(invObj.customerName)}</span>`
+                        : '';
                     html += `
                     <div style="background:#ffffff; border-radius:12px; padding:8px 10px; border:1px solid #e2e8f0; ${!isLast ? 'margin-bottom:10px;' : ''}">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px dashed #cbd5e1;">
-                            <div style="display:flex; align-items:center; gap:6px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:6px; padding-bottom:4px; border-bottom:1px dashed #cbd5e1;">
+                            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
                                 <span style="background:#0a192f; color:#fff; padding:2px 8px; border-radius:8px; font-size:0.72rem; font-weight:900;">فاتورة #${invNum}</span>
                                 <span style="font-size:0.68rem; color:#64748b;"><i class="far fa-clock"></i> ${invObj.time}</span>
+                                ${custBadge}
                             </div>
                             <span style="color:#10b981; font-weight:900; font-size:0.78rem;">الإجمالي: ${invObj.total.toLocaleString()} ج</span>
                         </div>
