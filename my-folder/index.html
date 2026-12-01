@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a192f">
+  <title>أرشيف الفتاوى | Fatwa Archive</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Tajawal', 'sans-serif'] } } }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: 'Tajawal', sans-serif; overflow-x: hidden; }
+
+    /* شاشة التحميل */
+    #splash-screen {
+      position: fixed; inset: 0; background: #000; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.45s ease;
+    }
+    #splash-screen.hide { opacity: 0; pointer-events: none; }
+    .splash-spinner {
+      width: 42px; height: 42px; border: 3px solid rgba(255,255,255,0.08);
+      border-top-color: #fff; border-radius: 50%; animation: spin 0.75s linear infinite; margin-top: 1.4rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* زيادة عمق واتساع تدرج التلاشي العلوي والسفلي أثناء السكرول */
+    .fade-edge-top {
+      position: fixed; top: 0; left: 0; right: 0; height: 195px; pointer-events: none; z-index: 25;
+      background: linear-gradient(
+        to bottom,
+        #000000 0%,
+        rgba(0,0,0,0.96) 28%,
+        rgba(0,0,0,0.72) 58%,
+        rgba(0,0,0,0.28) 82%,
+        transparent 100%
+      );
+    }
+    html:not(.dark) .fade-edge-top {
+      background: linear-gradient(
+        to bottom,
+        #f4f4f5 0%,
+        rgba(244,244,245,0.96) 28%,
+        rgba(244,244,245,0.72) 58%,
+        rgba(244,244,245,0.28) 82%,
+        transparent 100%
+      );
+    }
+
+    .fade-edge-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 165px; pointer-events: none; z-index: 25;
+      background: linear-gradient(
+        to top,
+        #000000 0%,
+        rgba(0,0,0,0.96) 26%,
+        rgba(0,0,0,0.72) 56%,
+        rgba(0,0,0,0.26) 82%,
+        transparent 100%
+      );
+    }
+    html:not(.dark) .fade-edge-bottom {
+      background: linear-gradient(
+        to top,
+        #f4f4f5 0%,
+        rgba(244,244,245,0.96) 26%,
+        rgba(244,244,245,0.72) 56%,
+        rgba(244,244,245,0.26) 82%,
+        transparent 100%
+      );
+    }
+
+    /* طبقات الزجاج والشفافية المستوحاة من المرجع */
+    .glass-cover {
+      background: rgba(15, 17, 22, 0.62);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    html:not(.dark) .glass-cover {
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .glass-item {
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    html:not(.dark) .glass-item {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    /* أمواج الصوت */
+    .wave-bars { display: flex; align-items: center; gap: 3px; height: 26px; }
+    .wave-bar { width: 3px; border-radius: 99px; background: #3b82f6; height: 6px; transition: height 0.2s ease; }
+    .wave-bars.playing .wave-bar { animation: waveAnim 0.85s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(odd) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(3n) { animation-delay: 0.25s; }
+    .wave-bar:nth-child(4n) { animation-delay: 0.4s; }
+    .wave-bar:nth-child(5n) { animation-delay: 0.15s; }
+    @keyframes waveAnim {
+      0% { height: 5px; opacity: 0.5; }
+      100% { height: 24px; opacity: 1; }
+    }
+
+    input[type="range"].seek-bar {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+      border-radius: 99px; background: rgba(255,255,255,0.18); outline: none;
+    }
+    html:not(.dark) input[type="range"].seek-bar { background: rgba(0,0,0,0.15); }
+    input[type="range"].seek-bar::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: #3b82f6; cursor: pointer;
+    }
+
+    .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+
+<meta name="description" content="يتضمن 4776 فتوي ... يمكنك زيارة الموقع عبر الضغط علي الرابط">
+
+<meta property="og:type" content="website">
+
+<meta property="og:title" content="أرشيف الفتاوى | Fatwa Archive">
+
+<meta property="og:description" content="يتضمن 4776 فتوي ... يمكنك زيارة الموقع عبر الضغط علي الرابط">
+
+<meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/my-folder/share.jpg?v=1796163214993">
+
+<meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/my-folder/share.jpg?v=1796163214993">
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="أرشيف الفتاوى | Fatwa Archive">
+
+<meta name="twitter:description" content="يتضمن 4776 فتوي ... يمكنك زيارة الموقع عبر الضغط علي الرابط">
+
+<meta property="og:url" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/my-folder/">
+
+<link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/my-folder/favicon.png?v=1796163214993">
+
+<link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/my-folder/apple-touch-icon.png?v=1796163214993">
+</head>
+<body class="bg-zinc-100 text-zinc-900 dark:bg-black dark:text-zinc-100 min-h-screen transition-colors duration-200">
+
+  <!-- 1. شاشة التحميل -->
+  <div id="splash-screen">
+    <div class="text-5xl font-black text-white tracking-tight">فتاوى مسلم</div>
+    <div class="splash-spinner"></div>
+  </div>
+
+  <!-- 2. شاشة الترحيب -->
+  <section id="landing-view" class="fixed inset-0 z-50 bg-black text-white flex flex-col justify-between p-6 transition-opacity duration-300">
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="flex flex-col gap-1.5 w-6">
+          <span class="h-[2.5px] w-full bg-white rounded-full"></span>
+          <span class="h-[2.5px] w-full bg-white rounded-full"></span>
+        </div>
+        <span class="text-xl font-black">فتاوى مسلم</span>
+      </div>
+      <span class="text-xs px-3 py-1 rounded-full glass-cover text-zinc-300 font-bold">أرشيف صوتي</span>
+    </header>
+
+    <div class="text-center my-auto px-2">
+      <h1 class="text-4xl md:text-5xl font-black mb-3 tracking-tight">فتاوى مسلم</h1>
+      <p class="text-zinc-400 text-sm md:text-base font-medium max-w-md mx-auto leading-relaxed">
+        محرك بحث فوري في الفتاوى الشرعية الصوتية، يعمل في المتصفح أو كتطبيق مستقل.
+      </p>
+    </div>
+
+    <div class="flex flex-col items-center gap-3 w-full max-w-xs mx-auto pb-4">
+      <button id="installBtn" class="w-full py-3.5 px-6 rounded-full bg-white text-black font-extrabold text-base flex items-center justify-center gap-2.5 active:scale-95 transition">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="installBtnText">تثبيت التطبيق</span>
+      </button>
+
+      <button id="enterBrowserBtn" class="w-full py-3.5 px-6 rounded-full glass-cover text-white font-bold text-base flex items-center justify-center gap-2.5 hover:bg-white/10 active:scale-95 transition">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>المتابعة إلى التصفح</span>
+      </button>
+
+      <div id="installHint" class="hidden text-xs text-emerald-400 font-semibold text-center mt-1"></div>
+      <p class="text-[11px] text-zinc-600 mt-2">فتاوى مسلم © 2026</p>
+    </div>
+  </section>
+
+  <!-- 3. واجهة التطبيق الرئيسية -->
+  <div id="app-view" class="hidden min-h-screen relative">
+    <!-- حدود التلاشي العلوية والسفلية الموسّعة -->
+    <div class="fade-edge-top"></div>
+    <div class="fade-edge-bottom"></div>
+
+    <!-- شريط البحث في أعلى الشاشة مباشرة + تبديل الوضع -->
+    <header class="fixed top-0 inset-x-0 z-40 px-3 pt-3 pb-2">
+      <div class="max-w-2xl mx-auto flex items-center gap-2">
+        <div class="glass-cover rounded-full px-4 py-2.5 flex items-center gap-2.5 flex-1 shadow-xl">
+          <svg class="text-zinc-400 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" type="text" placeholder="ابحث في فتاوى مسلم..." class="w-full bg-transparent outline-none text-sm font-medium placeholder:text-zinc-500" />
+          <span id="countBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-zinc-400 font-bold shrink-0">0</span>
+          <button id="clearSearchBtn" class="hidden text-zinc-400 hover:text-white text-sm px-1">✕</button>
+        </div>
+
+        <button id="themeToggleBtn" title="تبديل الوضع" class="glass-cover w-11 h-11 rounded-full flex items-center justify-center shrink-0 hover:bg-white/10 transition">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- الغطاء الزجاجي الشفاف الكبير فوق الخلفية السوداء -->
+    <main class="max-w-2xl mx-auto px-3 pt-[76px] pb-32 relative z-10">
+      <div class="glass-cover rounded-[28px] p-2.5 sm:p-3.5 min-h-[75vh]">
+        <div id="fatwaList" class="flex flex-col gap-2.5"></div>
+        <div id="loadMoreWrap" class="mt-4 text-center hidden">
+          <button id="loadMoreBtn" class="glass-item px-6 py-2.5 rounded-full hover:bg-white/10 text-xs font-bold transition">
+            عرض المزيد
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full bg-white text-black dark:bg-zinc-800 dark:text-white text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const ARABIC_DIGITS = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+    const normalizeArabic = (t = '') => t
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/[٠-٩]/g, d => ARABIC_DIGITS[d]).replace(/\s+/g, ' ').trim();
+
+    const escapeHtml = s => s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function highlightHtml(text, query) {
+      const safe = escapeHtml(text);
+      const normQ = normalizeArabic(query);
+      if (!normQ) return safe;
+      const map = { 'ا':'[اأإآ]', 'ه':'[هة]', 'ي':'[يىئ]', 'و':'[وؤ]' };
+      const diac = '[\\u064B-\\u065F\\u0670\\u0640]*';
+      const pats = normQ.split(' ').filter(Boolean).map(tok =>
+        tok.split('').map(c => (map[c] || c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + diac).join('')
+      );
+      const re = new RegExp(`(${pats.join('|')})`, 'gi');
+      return safe.replace(re, '<mark class="bg-zinc-900 text-white dark:bg-white dark:text-black font-bold px-1 rounded-[4px]">$1</mark>');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    const fmtTime = sec => {
+      if (!sec || isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    };
+
+    let allFatwas = [];
+    let filteredFatwas = [];
+    let visibleCount = 30;
+    let currentQuery = '';
+
+    const audioEl = new Audio();
+    let activeCardId = null;
+
+    setTimeout(() => document.getElementById('splash-screen').classList.add('hide'), 800);
+
+    function openApp(requestFS = false) {
+      if (requestFS && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      const landing = document.getElementById('landing-view');
+      landing.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => landing.classList.add('hidden'), 300);
+      document.getElementById('app-view').classList.remove('hidden');
+    }
+
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      openApp(false);
+    }
+
+    document.getElementById('enterBrowserBtn').addEventListener('click', () => openApp(true));
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (outcome === 'accepted') openApp(false);
+      } else {
+        const hint = document.getElementById('installHint');
+        hint.textContent = 'اضغط على قائمة المتصفح (⋮) ثم "إضافة إلى الشاشة الرئيسية"';
+        hint.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    async function loadData() {
+      try {
+        const res = await fetch('./fatwas.json');
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        allFatwas = data.map(f => ({ ...f, norm: f.norm || normalizeArabic(f.text) }));
+      } catch {
+        allFatwas = [
+          { id: 1, num: 1, date: '2024-07-09', text: 'حكم زكاة الفاصوليا والحبوب التي تخرج من الأرض؟', audios: [{ url: '', dur: 85 }] },
+          { id: 2, num: 2, date: '2024-07-10', text: 'ما حكم الصلاة في الثوب الذي أصابته نجاسة نسياناً؟', audios: [{ url: '', dur: 64 }] }
+        ].map(f => ({ ...f, norm: normalizeArabic(f.text) }));
+      }
+      runSearch('');
+    }
+
+    function runSearch(q) {
+      currentQuery = q;
+      const qNorm = normalizeArabic(q);
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
+
+      if (!qNorm) {
+        filteredFatwas = allFatwas;
+      } else {
+        const tokens = qNorm.split(' ').filter(Boolean);
+        const scored = [];
+        for (const f of allFatwas) {
+          const body = f.norm.replace(/^\d+\s*[-–—]\s*/, '');
+          let score = 0;
+          if (body.startsWith(qNorm)) score = 100;
+          else if (String(f.num || '') === qNorm || String(f.id) === qNorm) score = 95;
+          else if (body.includes(' ' + qNorm)) score = 70;
+          else if (tokens.every(t => body.includes(t))) score = 40;
+          if (score > 0) scored.push({ f, score });
+        }
+        scored.sort((a, b) => b.score - a.score);
+        filteredFatwas = scored.map(x => x.f);
+      }
+
+      visibleCount = 30;
+      document.getElementById('countBadge').textContent = filteredFatwas.length.toLocaleString('ar-EG');
+      renderList(true);
+    }
+
+    function createCardHTML(f) {
+      const numLabel = f.num ? `#${f.num}` : `#${f.id}`;
+      const firstLine = f.text.split('\n')[0];
+      const titleHtml = highlightHtml(firstLine, currentQuery);
+      const fullHtml = highlightHtml(f.text, currentQuery);
+      const barsHtml = Array.from({ length: 24 }, () => '<span class="wave-bar"></span>').join('');
+
+      return `
+        <article data-id="${f.id}" class="fatwa-card glass-item rounded-2xl p-3 transition-all">
+          <div class="flex items-center justify-between gap-2">
+            <div class="w-[80%] min-w-0 flex items-center gap-2 cursor-pointer" onclick="toggleExpand(${f.id})">
+              <span class="shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-zinc-200 dark:bg-white/10 text-zinc-700 dark:text-zinc-300">${numLabel}</span>
+              <h3 class="text-[14px] font-bold line-clamp-1 flex-1">${titleHtml}</h3>
+              <button class="expand-chevron shrink-0 p-1 text-zinc-400 transition-transform duration-200" aria-label="عرض السؤال">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+
+            <div class="w-[20%] flex justify-end shrink-0">
+              <button onclick="togglePlay(${f.id})" class="play-btn w-11 h-11 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-blue-600/30 transition">
+                <svg class="icon-play ml-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <svg class="icon-pause hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="wave-drawer hidden mt-3 pt-3 border-t border-zinc-200 dark:border-white/10">
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <div class="wave-bars flex-1 justify-center">${barsHtml}</div>
+              <span class="time-label text-[11px] font-mono text-zinc-400 shrink-0">0:00 / 0:00</span>
+            </div>
+            <input type="range" min="0" max="100" value="0" class="seek-bar" oninput="seekAudio(this.value)" />
+          </div>
+
+          <div class="question-drawer hidden mt-3 pt-3 border-t border-zinc-200 dark:border-white/10">
+            <p class="text-[14.5px] leading-[1.85] text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap mb-3">${fullHtml}</p>
+            <div class="flex items-center justify-between pt-2 border-t border-zinc-200/70 dark:border-white/5 text-zinc-400">
+              <div class="flex items-center gap-3.5">
+                <button onclick="showToast('تم تسجيل الإعجاب')" class="hover:text-white transition" title="أعجبني"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
+                <button onclick="showToast('شكراً لملاحظتك')" class="hover:text-white transition" title="لم يعجبني"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></button>
+                <button onclick="replayFatwa(${f.id})" class="hover:text-white transition" title="إعادة التشغيل"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
+                <button onclick="shareFatwa(${f.id})" class="hover:text-white transition" title="مشاركة"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+                <button onclick="copyFatwa(${f.id})" class="hover:text-white transition" title="نسخ"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                <button onclick="showToast('تاريخ الفتوى: ${f.date || ''}')" class="hover:text-white transition" title="المزيد"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+              </div>
+              <button onclick="togglePlay(${f.id})" class="hover:text-blue-400 transition" title="استماع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderList(reset = false) {
+      const container = document.getElementById('fatwaList');
+      const slice = filteredFatwas.slice(reset ? 0 : container.children.length, visibleCount);
+      if (reset) container.innerHTML = '';
+      if (!filteredFatwas.length) {
+        container.innerHTML = '<div class="text-center py-12 text-zinc-500 text-sm font-bold">لا توجد نتائج مطابقة</div>';
+      } else {
+        container.insertAdjacentHTML('beforeend', slice.map(createCardHTML).join(''));
+      }
+      document.getElementById('loadMoreWrap').classList.toggle('hidden', visibleCount >= filteredFatwas.length);
+    }
+
+    window.toggleExpand = id => {
+      const card = document.querySelector(`.fatwa-card[data-id="${id}"]`);
+      if (!card) return;
+      card.querySelector('.question-drawer').classList.toggle('hidden');
+      card.querySelector('.expand-chevron').classList.toggle('rotate-180');
+    };
+
+    function resetActiveCardUI() {
+      if (!activeCardId) return;
+      const old = document.querySelector(`.fatwa-card[data-id="${activeCardId}"]`);
+      if (old) {
+        old.querySelector('.icon-play').classList.remove('hidden');
+        old.querySelector('.icon-pause').classList.add('hidden');
+        old.querySelector('.wave-bars').classList.remove('playing');
+      }
+    }
+
+    window.togglePlay = id => {
+      const fatwa = allFatwas.find(x => x.id === id);
+      if (!fatwa || !fatwa.audios || !fatwa.audios.length) return showToast('لا يوجد ملف صوتي');
+      const card = document.querySelector(`.fatwa-card[data-id="${id}"]`);
+
+      if (activeCardId === id) {
+        if (audioEl.paused) audioEl.play().catch(() => showToast('تعذر تشغيل الصوت'));
+        else audioEl.pause();
+        return;
+      }
+
+      resetActiveCardUI();
+      activeCardId = id;
+      card.querySelector('.wave-drawer').classList.remove('hidden');
+      audioEl.src = fatwa.audios[0].url;
+      audioEl.play().catch(() => showToast('جاري تحميل الصوت...'));
+    };
+
+    window.replayFatwa = id => {
+      if (activeCardId === id) { audioEl.currentTime = 0; audioEl.play(); }
+      else togglePlay(id);
+    };
+
+    window.seekAudio = val => {
+      if (audioEl.duration) audioEl.currentTime = (val / 100) * audioEl.duration;
+    };
+
+    window.copyFatwa = id => {
+      const f = allFatwas.find(x => x.id === id);
+      if (f) navigator.clipboard?.writeText(f.text).then(() => showToast('تم نسخ نص الفتوى'));
+    };
+
+    window.shareFatwa = id => {
+      const f = allFatwas.find(x => x.id === id);
+      if (!f) return;
+      if (navigator.share) navigator.share({ title: 'فتاوى مسلم', text: f.text, url: location.href }).catch(() => {});
+      else copyFatwa(id);
+    };
+
+    audioEl.addEventListener('play', () => {
+      const card = document.querySelector(`.fatwa-card[data-id="${activeCardId}"]`);
+      if (!card) return;
+      card.querySelector('.icon-play').classList.add('hidden');
+      card.querySelector('.icon-pause').classList.remove('hidden');
+      card.querySelector('.wave-bars').classList.add('playing');
+    });
+
+    audioEl.addEventListener('pause', () => {
+      const card = document.querySelector(`.fatwa-card[data-id="${activeCardId}"]`);
+      if (!card) return;
+      card.querySelector('.icon-play').classList.remove('hidden');
+      card.querySelector('.icon-pause').classList.add('hidden');
+      card.querySelector('.wave-bars').classList.remove('playing');
+    });
+
+    audioEl.addEventListener('timeupdate', () => {
+      const card = document.querySelector(`.fatwa-card[data-id="${activeCardId}"]`);
+      if (!card || !audioEl.duration) return;
+      card.querySelector('.seek-bar').value = (audioEl.currentTime / audioEl.duration) * 100;
+      card.querySelector('.time-label').textContent = `${fmtTime(audioEl.currentTime)} / ${fmtTime(audioEl.duration)}`;
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => runSearch(e.target.value));
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      runSearch('');
+    });
+    document.getElementById('loadMoreBtn').addEventListener('click', () => {
+      visibleCount += 30;
+      renderList(false);
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
