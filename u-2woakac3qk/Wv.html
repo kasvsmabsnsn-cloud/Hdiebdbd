@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>إدارة متجر الزمن — لوحة التحكم</title>
+  <link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/favicon.png?v=1796071420913" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #f4f6f9; color: #0f172a; padding-bottom: 84px; }
+    .navy-btn { background: #0b1d3a; color: #fff; transition: all 0.15s ease; }
+    .navy-btn:hover { background: #15315e; }
+    .navy-btn:active { transform: scale(0.98); }
+    .card { background: #ffffff; border: 1px solid #e5e7eb; box-shadow: 0 2px 10px rgba(11, 29, 58, 0.04); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    const ADMIN_PIN = "2026";
+
+    const NODES = {
+      products: "products_gallery",
+      orders: "store_orders",
+      settings: "store_settings",
+      categories: "store_categories"
+    };
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC4n627jxgPjoQn7icO9OP9C3ImcAbLEME",
+      authDomain: "private-d338e.firebaseapp.com",
+      databaseURL: "https://private-d338e-default-rtdb.firebaseio.com",
+      projectId: "private-d338e",
+      storageBucket: "private-d338e.firebasestorage.app",
+      messagingSenderId: "514393440915",
+      appId: "1:514393440915:web:b72e886e866f45ab948366"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database();
+
+    const EGYPT_GOVERNORATES = [
+      "القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الدقهلية", "الشرقية",
+      "الغربية", "المنوفية", "البحيرة", "كفر الشيخ", "دمياط", "بورسعيد",
+      "الإسماعيلية", "السويس", "الفيوم", "بني سويف", "المنيا", "أسيوط",
+      "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر", "مطروح",
+      "الوادي الجديد", "شمال سيناء", "جنوب سيناء"
+    ];
+
+    const DEFAULT_SETTINGS = {
+      name: "الزمن",
+      subtitle: "للعطور والساعات",
+      logoUrl: "https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/favicon.png?v=1796071420913",
+      whatsappOrderPhone: "201080631985",
+      freeShippingThreshold: 2000,
+      standardShippingFee: 70,
+      currency: "ج.م",
+      marqueeText: "الدفع عند الاستلام مع إمكانية المعاينة قبل الدفع 🇪🇬 • متجر الزمن للعطور والساعات ⌚✨",
+      shippingFees: {}
+    };
+
+    function normalizeKey(name = "") {
+      return String(name)
+        .trim()
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/\s+/g, " ");
+    }
+
+    // أيقونات الشريط السفلي
+    const Icons = {
+      box: () => (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+      ),
+      grid: () => (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zm10 0a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2v-4z" />
+        </svg>
+      ),
+      truck: () => (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zm10 0a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10h2m8 0h2m-2 0V9h4.586a1 1 0 01.707.293l2.414 2.414a1 1 0 01.293.707V16h-2" />
+        </svg>
+      ),
+      orders: () => (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+      ),
+      settings: () => (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      )
+    };
+
+    function AdminApp() {
+      const [authed, setAuthed] = useState(() => sessionStorage.getItem("alzaman_admin_ok") === "1");
+      const [pinInput, setPinInput] = useState("");
+      const [tab, setTab] = useState("products");
+      const [toast, setToast] = useState("");
+
+      const [products, setProducts] = useState([]);
+      const [categories, setCategories] = useState([]);
+      const [orders, setOrders] = useState([]);
+      const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+
+      // فلاتر وعرض المنتجات
+      const [prodSearch, setProdSearch] = useState("");
+      const [prodCatFilter, setProdCatFilter] = useState("الكل");
+      const [viewMode, setViewMode] = useState("grouped"); // grouped | flat
+      const [expandedGroups, setExpandedGroups] = useState({});
+      const [editProduct, setEditProduct] = useState(null);
+
+      // الأقسام والشحن
+      const [newCatName, setNewCatName] = useState("");
+      const [bulkShippingVal, setBulkShippingVal] = useState("70");
+
+      const showToast = (msg) => {
+        setToast(msg);
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => setToast(""), 2400);
+      };
+
+      useEffect(() => {
+        if (!authed) return;
+        const pRef = db.ref(NODES.products);
+        const cRef = db.ref(NODES.categories);
+        const oRef = db.ref(NODES.orders);
+        const sRef = db.ref(NODES.settings);
+
+        const pH = pRef.on("value", (snap) => {
+          const val = snap.val() || {};
+          const list = Object.entries(val)
+            .map(([id, v]) => ({ id, ...v }))
+            .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
+          setProducts(list);
+        });
+
+        const cH = cRef.on("value", (snap) => {
+          const val = snap.val() || {};
+          setCategories(Object.entries(val).map(([id, v]) => ({ id, name: typeof v === "string" ? v : v.name })));
+        });
+
+        const oH = oRef.on("value", (snap) => {
+          const val = snap.val() || {};
+          setOrders(Object.entries(val).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+        });
+
+        const sH = sRef.on("value", (snap) => {
+          const val = snap.val();
+          if (val) setSettings({ ...DEFAULT_SETTINGS, ...val, shippingFees: val.shippingFees || {} });
+        });
+
+        return () => {
+          pRef.off("value", pH);
+          cRef.off("value", cH);
+          oRef.off("value", oH);
+          sRef.off("value", sH);
+        };
+      }, [authed]);
+
+      const allCategoryNames = useMemo(() => {
+        const set = new Set(["ساعات", "عطور", ...categories.map((c) => c.name)]);
+        products.forEach((p) => { if (p.category) set.add(p.category); });
+        return Array.from(set);
+      }, [categories, products]);
+
+      const filteredProducts = useMemo(() => {
+        const q = normalizeKey(prodSearch);
+        return products.filter((p) => {
+          if (prodCatFilter !== "الكل" && (p.category || "ساعات") !== prodCatFilter) return false;
+          if (q && !normalizeKey(p.name).includes(q) && !normalizeKey(p.color).includes(q)) return false;
+          return true;
+        });
+      }, [products, prodSearch, prodCatFilter]);
+
+      // تجميع المنتجات بنفس منطق الواجهة (مع احترام standalone و pinned)
+      const groupedProducts = useMemo(() => {
+        const map = new Map();
+        for (const p of filteredProducts) {
+          const key = p.standalone ? `standalone_${p.id}` : normalizeKey(p.name || p.id);
+          if (!map.has(key)) {
+            map.set(key, {
+              key,
+              name: p.name || "بدون اسم",
+              category: p.category || "ساعات",
+              isStandalone: !!p.standalone,
+              isPinned: !!p.pinned,
+              items: [p]
+            });
+          } else {
+            const g = map.get(key);
+            g.items.push(p);
+            if (p.pinned) g.isPinned = true;
+          }
+        }
+        return Array.from(map.values()).sort((a, b) => (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0));
+      }, [filteredProducts]);
+
+      const newOrdersCount = orders.filter((o) => !o.status || o.status === "جديد").length;
+
+      const handleLogin = (e) => {
+        e.preventDefault();
+        if (pinInput.trim() === ADMIN_PIN) {
+          sessionStorage.setItem("alzaman_admin_ok", "1");
+          setAuthed(true);
+        } else {
+          showToast("كود الدخول غير صحيح ❌");
+        }
+      };
+
+      // ================= عمليات المنتجات المتقدمة =================
+      const saveProduct = async (e) => {
+        e.preventDefault();
+        if (!editProduct.name.trim() || !editProduct.imageUrl.trim()) {
+          showToast("الاسم ورابط الصورة مطلوبان");
+          return;
+        }
+        const payload = {
+          name: editProduct.name.trim(),
+          price: Number(editProduct.price || 0),
+          oldPrice: Number(editProduct.oldPrice || 0),
+          category: editProduct.category || "ساعات",
+          color: String(editProduct.color || "").trim(),
+          imageUrl: editProduct.imageUrl.trim(),
+          description: String(editProduct.description || "").trim(),
+          standalone: !!editProduct.standalone,
+          pinned: !!editProduct.pinned,
+          createdAt: editProduct.createdAt || Date.now()
+        };
+
+        if (editProduct.id) {
+          await db.ref(`${NODES.products}/${editProduct.id}`).update(payload);
+          showToast("تم تحديث المنتج ✓");
+        } else {
+          await db.ref(NODES.products).push(payload);
+          showToast("تمت إضافة المنتج ✓");
+        }
+        setEditProduct(null);
+      };
+
+      const deleteProduct = async (id, name) => {
+        if (!confirm(`حذف "${name}" نهائياً؟`)) return;
+        await db.ref(`${NODES.products}/${id}`).remove();
+        showToast("تم حذف المنتج ✓");
+      };
+
+      // فصل لون كمنتج مستقل + اختيارياً تثبيته في أول الواجهة
+      const toggleStandalone = async (p, pinToo = false) => {
+        const nextStandalone = !p.standalone;
+        const updates = { standalone: nextStandalone };
+        if (nextStandalone && pinToo) {
+          updates.pinned = true;
+          updates.createdAt = Date.now();
+        }
+        await db.ref(`${NODES.products}/${p.id}`).update(updates);
+        showToast(nextStandalone ? `تم فصل "${p.name}" كمنتج مستقل ✓` : `تمت إعادة دمج "${p.name}" مع مجموعته ✓`);
+      };
+
+      // تثبيت / إلغاء تثبيت في أول الواجهة
+      const togglePin = async (p) => {
+        const nextPin = !p.pinned;
+        await db.ref(`${NODES.products}/${p.id}`).update({ pinned: nextPin, createdAt: nextPin ? Date.now() : (p.createdAt || Date.now()) });
+        showToast(nextPin ? "تم التثبيت في أول الواجهة 📌" : "تم إلغاء التثبيت");
+      };
+
+      // تحديث سعر منتج واحد
+      const quickUpdatePrice = async (id, val) => {
+        const num = Number(val);
+        if (isNaN(num) || num < 0) return;
+        await db.ref(`${NODES.products}/${id}/price`).set(num);
+        showToast("تم حفظ السعر ✓");
+      };
+
+      // تحديث سعر كل ألوان المجموعة مرة واحدة
+      const updateGroupPrice = async (group) => {
+        const val = prompt(`أدخل السعر الجديد لكل ألوان "${group.name}" (${group.items.length} قطعة):`, group.items[0]?.price || "");
+        if (val === null || val.trim() === "" || isNaN(Number(val))) return;
+        const updates = {};
+        group.items.forEach((it) => { updates[`${NODES.products}/${it.id}/price`] = Number(val); });
+        await db.ref().update(updates);
+        showToast(`تم تعديل سعر المجموعة بالكامل إلى ${val} ${settings.currency} ✓`);
+      };
+
+      // نقل منتج أو مجموعة كاملة لقسم آخر
+      const moveGroupCategory = async (items, newCat) => {
+        const updates = {};
+        items.forEach((it) => { updates[`${NODES.products}/${it.id}/category`] = newCat; });
+        await db.ref().update(updates);
+        showToast(`تم النقل إلى قسم "${newCat}" ✓`);
+      };
+
+      // ================= الأقسام والشحن والطلبات =================
+      const addCategory = async (e) => {
+        e.preventDefault();
+        const name = newCatName.trim();
+        if (!name) return;
+        await db.ref(NODES.categories).push({ name, createdAt: Date.now() });
+        setNewCatName("");
+        showToast(`تمت إضافة قسم "${name}" ✓`);
+      };
+
+      const deleteCategory = async (id, name) => {
+        if (!confirm(`حذف قسم "${name}"؟`)) return;
+        await db.ref(`${NODES.categories}/${id}`).remove();
+        showToast("تم حذف القسم ✓");
+      };
+
+      const saveSettings = async () => {
+        await db.ref(NODES.settings).set(settings);
+        showToast("تم الحفظ وتحديث المتجر لحظياً ✓");
+      };
+
+      const applyBulkShipping = () => {
+        const fee = Number(bulkShippingVal || 0);
+        const map = {};
+        EGYPT_GOVERNORATES.forEach((g) => { map[g] = fee; });
+        setSettings((prev) => ({ ...prev, shippingFees: map, standardShippingFee: fee }));
+        showToast("تم التطبيق — اضغط حفظ الأسعار لتأكيدها");
+      };
+
+      const updateOrderStatus = async (orderId, status) => {
+        await db.ref(`${NODES.orders}/${orderId}/status`).set(status);
+        showToast(`حالة الطلب: ${status}`);
+      };
+
+      const deleteOrder = async (orderId) => {
+        if (!confirm("حذف الطلب نهائياً؟")) return;
+        await db.ref(`${NODES.orders}/${orderId}`).remove();
+        showToast("تم حذف الطلب");
+      };
+
+      // ================= شاشة الدخول =================
+      if (!authed) {
+        return (
+          <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-slate-50 to-slate-200">
+            <form onSubmit={handleLogin} className="card w-full max-w-sm rounded-3xl p-6 text-center space-y-4">
+              <img src={DEFAULT_SETTINGS.logoUrl} alt="الزمن" className="w-16 h-16 rounded-full mx-auto border-2 border-[#0b1d3a]/20 shadow-sm" />
+              <div>
+                <h1 className="text-xl font-black text-[#0b1d3a]">إدارة متجر الزمن</h1>
+                <p className="text-xs text-slate-500 font-bold mt-1">أدخل رمز المسؤول للدخول</p>
+              </div>
+              <input
+                type="password"
+                autoFocus
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value)}
+                placeholder="رمز الدخول"
+                className="w-full text-center tracking-widest text-lg font-black py-3 rounded-2xl bg-slate-50 border border-slate-300 focus:border-[#0b1d3a] focus:bg-white outline-none"
+              />
+              {toast && <p className="text-xs font-extrabold text-rose-600">{toast}</p>}
+              <button type="submit" className="navy-btn w-full py-3 rounded-2xl font-black text-sm shadow-md">
+                دخول لوحة التحكم
+              </button>
+            </form>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen">
+          {toast && (
+            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#0b1d3a] text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-full shadow-xl">
+              {toast}
+            </div>
+          )}
+
+          {/* الهيدر العلوي الفاتح */}
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
+            <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <img src={settings.logoUrl} alt="Logo" className="w-10 h-10 rounded-full object-cover border border-gray-200" />
+                <div>
+                  <h1 className="text-base font-black text-[#0b1d3a] leading-tight">لوحة تحكم {settings.name}</h1>
+                  <p className="text-[11px] font-bold text-slate-500">{products.length} قطعة • {groupedProducts.length} كارت بالواجهة</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {tab === "products" && (
+                  <button
+                    onClick={() => setEditProduct({ name: "", price: "", oldPrice: "", category: allCategoryNames[0] || "ساعات", color: "", imageUrl: "", description: "", standalone: false, pinned: false })}
+                    className="navy-btn px-3.5 py-2 rounded-full text-xs font-extrabold shadow-sm"
+                  >
+                    + منتج جديد
+                  </button>
+                )}
+                <button
+                  onClick={() => { sessionStorage.removeItem("alzaman_admin_ok"); setAuthed(false); }}
+                  className="px-3 py-2 rounded-full bg-rose-50 text-rose-600 text-xs font-extrabold border border-rose-200"
+                >
+                  خروج
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main className="max-w-5xl mx-auto px-3.5 sm:px-4 py-4">
+            {/* ================= 1. تبويب المنتجات (مع الفصل والتثبيت) ================= */}
+            {tab === "products" && (
+              <div className="space-y-3.5">
+                {/* شريط البحث والفلترة وتبديل العرض */}
+                <div className="card rounded-2xl p-3 flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={prodSearch}
+                    onChange={(e) => setProdSearch(e.target.value)}
+                    placeholder="ابحث باسم الساعة أو اللون..."
+                    className="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-slate-50 border border-gray-200 focus:bg-white focus:border-[#0b1d3a] outline-none text-sm font-bold"
+                  />
+                  <select
+                    value={prodCatFilter}
+                    onChange={(e) => setProdCatFilter(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-slate-50 border border-gray-200 text-xs sm:text-sm font-extrabold text-slate-700 outline-none"
+                  >
+                    <option value="الكل">كل الأقسام</option>
+                    {allCategoryNames.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-extrabold">
+                    <button onClick={() => setViewMode("grouped")} className={`px-3 py-1.5 rounded-lg transition ${viewMode === "grouped" ? "bg-white text-[#0b1d3a] shadow-sm" : "text-slate-500"}`}>
+                      مجمّع بالألوان
+                    </button>
+                    <button onClick={() => setViewMode("flat")} className={`px-3 py-1.5 rounded-lg transition ${viewMode === "flat" ? "bg-white text-[#0b1d3a] shadow-sm" : "text-slate-500"}`}>
+                      الكل منفرد
+                    </button>
+                  </div>
+                </div>
+
+                {/* العرض المجمّع: يظهر كل مجموعة وألوانها مع زر فصل وتثبيت لكل لون */}
+                {viewMode === "grouped" ? (
+                  <div className="space-y-3">
+                    {groupedProducts.map((g) => {
+                      const isOpen = expandedGroups[g.key] ?? (g.items.length === 1);
+                      const first = g.items[0];
+                      return (
+                        <div key={g.key} className={`card rounded-2xl overflow-hidden ${g.isPinned ? "ring-2 ring-amber-400" : ""}`}>
+                          {/* رأس المجموعة */}
+                          <div className="p-3.5 flex items-center gap-3 bg-white">
+                            <img src={first.imageUrl} alt={g.name} className="w-16 h-16 rounded-xl object-cover bg-slate-100 border border-gray-100 shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <h3 className="font-black text-sm sm:text-base text-[#0b1d3a] truncate">{g.name}</h3>
+                                {g.isPinned && <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">📌 مثبّت بالأول</span>}
+                                {g.isStandalone && <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black">منتج مستقل</span>}
+                              </div>
+                              <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                                  {first.price} {settings.currency}
+                                </span>
+                                <span className="text-[11px] font-bold text-slate-500">{g.items.length} {g.items.length > 1 ? "ألوان" : "قطعة"}</span>
+                                <select
+                                  value={g.category}
+                                  onChange={(e) => moveGroupCategory(g.items, e.target.value)}
+                                  className="text-[11px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md outline-none"
+                                >
+                                  {allCategoryNames.map((c) => <option key={c} value={c}>{c}</option>)}
+                                </select>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row gap-1.5 shrink-0">
+                              {g.items.length > 1 && (
+                                <button
+                                  onClick={() => updateGroupPrice(g)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold"
+                                >
+                                  تعديل سعر الكل
+                                </button>
+                              )}
+                              <button
+                                onClick={() => setExpandedGroups((prev) => ({ ...prev, [g.key]: !isOpen }))}
+                                className="px-3 py-1.5 rounded-lg bg-[#0b1d3a]/10 text-[#0b1d3a] text-xs font-black"
+                              >
+                                {isOpen ? "إخفاء التفاصيل ▲" : `إدارة الألوان (${g.items.length}) ▼`}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* قائمة الألوان / القطع داخل المجموعة */}
+                          {isOpen && (
+                            <div className="border-t border-gray-100 bg-slate-50/70 p-3 space-y-2">
+                              {g.items.map((p, idx) => (
+                                <div key={p.id} className="bg-white border border-gray-200 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                                  <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                                    <img src={p.imageUrl} alt={p.color || p.name} className="w-12 h-12 rounded-lg object-cover bg-slate-100 shrink-0" />
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-xs font-black text-slate-900 truncate">
+                                        {p.color ? `اللون: ${p.color}` : `لون ${idx + 1}`} — <span className="text-slate-500 font-bold">{p.name}</span>
+                                      </p>
+                                      <div className="flex items-center gap-1.5 mt-1">
+                                        <span className="text-[11px] font-bold text-slate-500">السعر:</span>
+                                        <input
+                                          type="number"
+                                          defaultValue={p.price || 0}
+                                          onBlur={(e) => quickUpdatePrice(p.id, e.target.value)}
+                                          className="w-20 px-2 py-0.5 rounded-md border border-gray-300 focus:border-[#0b1d3a] text-xs font-black text-[#0b1d3a] outline-none"
+                                        />
+                                        <span className="text-[11px] font-bold text-slate-400">{settings.currency}</span>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* أزرار الفصل والتثبيت والتعديل والحذف */}
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <button
+                                      onClick={() => toggleStandalone(p, true)}
+                                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border transition ${
+                                        p.standalone
+                                          ? "bg-indigo-600 text-white border-indigo-600"
+                                          : "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100"
+                                      }`}
+                                      title="فصل هذا اللون كمنتج مستقل في الواجهة"
+                                    >
+                                      {p.standalone ? "إلغاء الفصل (دمج)" : "✂️ فصل كمنتج مستقل"}
+                                    </button>
+                                    <button
+                                      onClick={() => togglePin(p)}
+                                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border transition ${
+                                        p.pinned
+                                          ? "bg-amber-400 text-amber-950 border-amber-500"
+                                          : "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
+                                      }`}
+                                      title="تثبيت في أول الواجهة"
+                                    >
+                                      {p.pinned ? "📌 مثبّت" : "📌 للأول"}
+                                    </button>
+                                    <button
+                                      onClick={() => setEditProduct(p)}
+                                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold hover:bg-slate-200"
+                                    >
+                                      تعديل
+                                    </button>
+                                    <button
+                                      onClick={() => deleteProduct(p.id, p.name)}
+                                      className="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-extrabold hover:bg-rose-100"
+                                    >
+                                      حذف
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  /* العرض المنفرد */
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {filteredProducts.map((p) => (
+                      <div key={p.id} className={`card rounded-2xl p-3 flex flex-col gap-2.5 ${p.pinned ? "ring-2 ring-amber-400" : ""}`}>
+                        <div className="flex items-center gap-3">
+                          <img src={p.imageUrl} alt={p.name} className="w-16 h-16 rounded-xl object-cover bg-slate-100 shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-black text-sm text-[#0b1d3a] truncate">{p.name}</h3>
+                            <p className="text-[11px] font-bold text-slate-500">{p.color || "بدون لون محدد"} • {p.category || "ساعات"}</p>
+                            <div className="flex items-center gap-1.5 mt-1">
+                              <input
+                                type="number"
+                                defaultValue={p.price || 0}
+                                onBlur={(e) => quickUpdatePrice(p.id, e.target.value)}
+                                className="w-20 px-2 py-0.5 rounded-lg border border-gray-300 text-xs font-black text-[#0b1d3a] outline-none"
+                              />
+                              <span className="text-xs font-bold text-slate-400">{settings.currency}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-gray-100">
+                          <button onClick={() => toggleStandalone(p, true)} className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${p.standalone ? "bg-indigo-600 text-white" : "bg-indigo-50 text-indigo-700"}`}>
+                            {p.standalone ? "مستقل ✓" : "✂️ فصل"}
+                          </button>
+                          <button onClick={() => togglePin(p)} className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${p.pinned ? "bg-amber-400 text-amber-950" : "bg-amber-50 text-amber-800"}`}>
+                            {p.pinned ? "📌 مثبّت" : "📌 للأول"}
+                          </button>
+                          <button onClick={() => setEditProduct(p)} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold">تعديل</button>
+                          <button onClick={() => deleteProduct(p.id, p.name)} className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-extrabold mr-auto">حذف</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ================= 2. تبويب الأقسام ================= */}
+            {tab === "categories" && (
+              <div className="max-w-xl mx-auto space-y-4">
+                <form onSubmit={addCategory} className="card rounded-2xl p-3.5 flex gap-2">
+                  <input
+                    type="text"
+                    value={newCatName}
+                    onChange={(e) => setNewCatName(e.target.value)}
+                    placeholder="اكتب اسم القسم الجديد (مثال: ساعات رجالي، عروض)..."
+                    className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-gray-200 focus:bg-white focus:border-[#0b1d3a] outline-none text-sm font-bold"
+                  />
+                  <button type="submit" className="navy-btn px-5 py-2.5 rounded-xl font-black text-sm">إضافة</button>
+                </form>
+
+                <div className="card rounded-2xl p-4 space-y-2.5">
+                  <h2 className="text-sm font-black text-[#0b1d3a]">الأقسام الحالية</h2>
+                  {categories.length === 0 ? (
+                    <p className="text-xs text-slate-400 font-bold py-6 text-center">لا توجد أقسام مخصصة بعد — الأقسام الافتراضية تعمل تلقائياً.</p>
+                  ) : (
+                    categories.map((c) => (
+                      <div key={c.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-gray-100">
+                        <div>
+                          <span className="font-extrabold text-sm text-slate-900">{c.name}</span>
+                          <span className="mr-2 text-[11px] font-bold text-slate-500">
+                            ({products.filter((p) => p.category === c.name).length} قطعة)
+                          </span>
+                        </div>
+                        <button onClick={() => deleteCategory(c.id, c.name)} className="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-extrabold border border-rose-200">
+                          حذف
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* ================= 3. تبويب شحن المحافظات ================= */}
+            {tab === "shipping" && (
+              <div className="space-y-4">
+                <div className="card rounded-2xl p-4 flex flex-wrap items-end justify-between gap-3">
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div>
+                      <label className="block text-xs font-extrabold text-slate-600 mb-1">حد الشحن المجاني ({settings.currency})</label>
+                      <input
+                        type="number"
+                        value={settings.freeShippingThreshold}
+                        onChange={(e) => setSettings({ ...settings, freeShippingThreshold: Number(e.target.value) })}
+                        className="w-36 px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-black text-emerald-700 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-extrabold text-slate-600 mb-1">تعميم سعر موحد للكل</label>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="number"
+                          value={bulkShippingVal}
+                          onChange={(e) => setBulkShippingVal(e.target.value)}
+                          className="w-24 px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-black outline-none"
+                        />
+                        <button type="button" onClick={applyBulkShipping} className="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">
+                          تطبيق
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <button onClick={saveSettings} className="navy-btn px-6 py-2.5 rounded-xl font-black text-sm shadow-sm">
+                    حفظ أسعار الشحن ✓
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                  {EGYPT_GOVERNORATES.map((gov) => (
+                    <div key={gov} className="card rounded-xl p-3 flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-extrabold text-slate-800">{gov}</span>
+                      <input
+                        type="number"
+                        value={settings.shippingFees?.[gov] ?? settings.standardShippingFee}
+                        onChange={(e) =>
+                          setSettings((prev) => ({
+                            ...prev,
+                            shippingFees: { ...(prev.shippingFees || {}), [gov]: Number(e.target.value) }
+                          }))
+                        }
+                        className="w-20 px-2 py-1.5 rounded-lg bg-slate-50 border border-gray-300 focus:border-[#0b1d3a] text-center text-xs font-black text-[#0b1d3a] outline-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ================= 4. تبويب الطلبات ================= */}
+            {tab === "orders" && (
+              <div className="space-y-3">
+                {orders.length === 0 ? (
+                  <div className="card rounded-2xl p-12 text-center text-slate-400 font-bold">لا توجد طلبات مسجلة حتى الآن</div>
+                ) : (
+                  orders.map((ord) => (
+                    <div key={ord.id} className="card rounded-2xl p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2.5">
+                        <div>
+                          <span className="text-sm font-black text-[#0b1d3a]">#{ord.orderCode || ord.id}</span>
+                          <span className="mr-2 text-[11px] text-slate-400 font-bold">
+                            {ord.createdAt ? new Date(ord.createdAt).toLocaleString("ar-EG") : ""}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={ord.status || "جديد"}
+                            onChange={(e) => updateOrderStatus(ord.id, e.target.value)}
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 border border-gray-200 text-xs font-extrabold text-slate-800 outline-none"
+                          >
+                            <option value="جديد">جديد</option>
+                            <option value="قيد التجهيز">قيد التجهيز</option>
+                            <option value="تم الشحن">تم الشحن</option>
+                            <option value="مكتمل">مكتمل</option>
+                            <option value="ملغي">ملغي</option>
+                          </select>
+                          <button onClick={() => deleteOrder(ord.id)} className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-extrabold">حذف</button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold">
+                        <div className="space-y-1 text-slate-600">
+                          <p>👤 العميل: <span className="text-slate-900">{ord.customer?.name}</span></p>
+                          <p>📱 الموبايل: <a href={`tel:${ord.customer?.phone}`} className="text-blue-600 underline">{ord.customer?.phone}</a></p>
+                          <p>📍 العنوان: <span className="text-slate-900">{ord.customer?.governorate} — {ord.customer?.address}</span></p>
+                          {ord.customer?.notes && <p>📝 ملاحظات: <span className="text-amber-700">{ord.customer.notes}</span></p>}
+                        </div>
+                        <div className="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-gray-100">
+                          {(ord.items || []).map((it, i) => (
+                            <div key={i} className="flex justify-between text-slate-800">
+                              <span>{it.name} ({it.colorLabel}) × {it.qty}</span>
+                              <span>{it.price * it.qty} {settings.currency}</span>
+                            </div>
+                          ))}
+                          <div className="border-t border-gray-200 pt-1.5 flex justify-between text-emerald-700 font-black">
+                            <span>الإجمالي (شامل الشحن {ord.shipping} {settings.currency}):</span>
+                            <span>{ord.total} {settings.currency}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {/* ================= 5. تبويب الإعدادات ================= */}
+            {tab === "settings" && (
+              <div className="max-w-xl mx-auto card rounded-2xl p-5 space-y-4">
+                <div className="flex items-center gap-3">
+                  <img src={settings.logoUrl} alt="Logo" className="w-14 h-14 rounded-full object-cover border border-gray-200" />
+                  <div className="flex-1">
+                    <label className="block text-xs font-extrabold text-slate-600 mb-1">رابط صورة اللوجو الرئيسي</label>
+                    <input
+                      type="url"
+                      value={settings.logoUrl}
+                      onChange={(e) => setSettings({ ...settings, logoUrl: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-xs font-bold outline-none focus:border-[#0b1d3a]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-600 mb-1">اسم المتجر</label>
+                    <input type="text" value={settings.name} onChange={(e) => setSettings({ ...settings, name: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-600 mb-1">الوصف المختصر</label>
+                    <input type="text" value={settings.subtitle} onChange={(e) => setSettings({ ...settings, subtitle: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold outline-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-600 mb-1">رقم واتساب استقبال الأوردرات (بدون +)</label>
+                  <input type="text" value={settings.whatsappOrderPhone} onChange={(e) => setSettings({ ...settings, whatsappOrderPhone: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold outline-none" />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-600 mb-1">نص الشريط المتحرك العلوي</label>
+                  <input type="text" value={settings.marqueeText} onChange={(e) => setSettings({ ...settings, marqueeText: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold outline-none" />
+                </div>
+
+                <button onClick={saveSettings} className="navy-btn w-full py-3 rounded-xl font-black text-sm shadow-sm">
+                  حفظ الإعدادات ✓
+                </button>
+              </div>
+            )}
+          </main>
+
+          {/* ================= الشريط السفلي الثابت للتنقل السلس (Bottom Bar) ================= */}
+          <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 h-16 px-1 flex items-center justify-around shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+            {[
+              { id: "products", label: "المنتجات", icon: Icons.box },
+              { id: "categories", label: "الأقسام", icon: Icons.grid },
+              { id: "shipping", label: "الشحن", icon: Icons.truck },
+              { id: "orders", label: "الطلبات", icon: Icons.orders, badge: newOrdersCount },
+              { id: "settings", label: "الإعدادات", icon: Icons.settings }
+            ].map((item) => {
+              const active = tab === item.id;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => { setTab(item.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                  className={`relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl transition ${
+                    active ? "text-[#0b1d3a] bg-[#0b1d3a]/8 font-black" : "text-slate-500 font-bold hover:text-slate-800"
+                  }`}
+                >
+                  <Icon />
+                  <span className="text-[11px]">{item.label}</span>
+                  {item.badge > 0 && (
+                    <span className="absolute top-0.5 left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#e53935] text-white text-[10px] font-black flex items-center justify-center">
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* مودال إضافة / تعديل منتج */}
+          {editProduct && (
+            <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setEditProduct(null)}>
+              <form onSubmit={saveProduct} onClick={(e) => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3 max-h-[92vh] overflow-y-auto shadow-2xl">
+                <h2 className="text-lg font-black text-[#0b1d3a]">{editProduct.id ? "تعديل منتج" : "إضافة منتج جديد"}</h2>
+
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-600 mb-1">اسم المنتج *</label>
+                  <input type="text" required value={editProduct.name} onChange={(e) => setEditProduct({ ...editProduct, name: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold outline-none focus:border-[#0b1d3a]" />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-600 mb-1">السعر الحالي *</label>
+                    <input type="number" required value={editProduct.price} onChange={(e) => setEditProduct({ ...editProduct, price: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-600 mb-1">السعر قبل الخصم</label>
+                    <input type="number" value={editProduct.oldPrice || ""} onChange={(e) => setEditProduct({ ...editProduct, oldPrice: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold outline-none" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-600 mb-1">القسم</label>
+                    <select value={editProduct.category || "ساعات"} onChange={(e) => setEditProduct({ ...editProduct, category: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold outline-none">
+                      {allCategoryNames.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-600 mb-1">اللون / الشكل</label>
+                    <input type="text" value={editProduct.color || ""} onChange={(e) => setEditProduct({ ...editProduct, color: e.target.value })} placeholder="مثال: أسود، ذهبي" className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold outline-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-600 mb-1">رابط الصورة *</label>
+                  <input type="url" required value={editProduct.imageUrl} onChange={(e) => setEditProduct({ ...editProduct, imageUrl: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-xs font-bold outline-none" />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-600 mb-1">الوصف</label>
+                  <textarea rows="2" value={editProduct.description || ""} onChange={(e) => setEditProduct({ ...editProduct, description: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-gray-300 text-sm font-bold outline-none resize-none" />
+                </div>
+
+                {/* خيارات الفصل والتثبيت */}
+                <div className="flex items-center gap-4 pt-1">
+                  <label className="flex items-center gap-2 text-xs font-extrabold text-slate-700 cursor-pointer">
+                    <input type="checkbox" checked={!!editProduct.standalone} onChange={(e) => setEditProduct({ ...editProduct, standalone: e.target.checked })} className="w-4 h-4 accent-[#0b1d3a]" />
+                    <span>فصل كمنتج مستقل</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-xs font-extrabold text-slate-700 cursor-pointer">
+                    <input type="checkbox" checked={!!editProduct.pinned} onChange={(e) => setEditProduct({ ...editProduct, pinned: e.target.checked })} className="w-4 h-4 accent-[#0b1d3a]" />
+                    <span>تثبيت في أول الواجهة 📌</span>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <button type="button" onClick={() => setEditProduct(null)} className="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm">إلغاء</button>
+                  <button type="submit" className="navy-btn py-2.5 rounded-xl font-black text-sm">حفظ</button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<AdminApp />);
+  </script>
+</body>
+</html>
