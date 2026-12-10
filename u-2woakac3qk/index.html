@@ -10,26 +10,21 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="الزمن - للعطور والساعات">
   <meta property="og:description" content="🥰🥰🥰🥰🥰🥰🥰🥰">
-  <meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/share.jpg?v=1796728811953">
+  <meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/share.jpg?v=1796940521888">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="الزمن - للعطور والساعات">
-  <meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/share.jpg?v=1796728811953">
+  <meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/share.jpg?v=1796940521888">
   <meta property="og:url" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/">
-  <link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/favicon.png?v=1796728811953">
-  <link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/apple-touch-icon.png?v=1796728811953">
+  <link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/favicon.png?v=1796940521888">
+  <link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-2woakac3qk/apple-touch-icon.png?v=1796940521888">
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Firebase Compat -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-  <!-- React 18 & Babel -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -65,18 +60,23 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
-    // =========================================================================
-    // ⚙️ إعدادات المتجر (عدّل رقم واتساب استقبال الأوردرات من هنا فقط)
-    // =========================================================================
-    const STORE_CONFIG = {
+    const DEFAULT_SETTINGS = {
       name: "الزمن",
       subtitle: "للعطور والساعات",
-      whatsappOrderPhone: "201080631985", // ← ضع هنا رقم الواتساب المخصص لاستقبال الأوردرات بصيغة دولية بدون +
-      freeShippingThreshold: 2000,        // شحن مجاني فوق 2000 ج.م
-      standardShippingFee: 70,            // تكلفة الشحن العادي داخل مصر
+      logoUrl: "https://res.cloudinary.com/dn30p8p5n/image/upload/v1796493917/vanguard/xiua8sq8gegimvdk0j8g.webp",
+      whatsappOrderPhone: "201080631985",
+      freeShippingThreshold: 2000,
+      standardShippingFee: 70,
       currency: "ج.م",
-      productsNode: "products_gallery",
-      ordersNode: "store_orders"
+      marqueeText: "الدفع عند الاستلام مع إمكانية المعاينة قبل الدفع 🇪🇬 • متجر الزمن للعطور والساعات ⌚✨",
+      shippingFees: {}
+    };
+
+    const NODES = {
+      products: "products_gallery",
+      orders: "store_orders",
+      settings: "store_settings",
+      categories: "store_categories"
     };
 
     const FIREBASE_CONFIG = {
@@ -100,14 +100,11 @@
       "الوادي الجديد", "شمال سيناء", "جنوب سيناء"
     ];
 
-    // =========================================================================
-    // 🧠 محرك تطبيع الأسماء وتجميع المتغيرات (الألوان) الذكي
-    // =========================================================================
     function normalizeProductKey(name = "") {
       return String(name)
         .trim()
         .toLowerCase()
-        .replace(/[\u064B-\u065F\u0670]/g, "") // إزالة التشكيل
+        .replace(/[\u064B-\u065F\u0670]/g, "")
         .replace(/[إأآا]/g, "ا")
         .replace(/ى/g, "ي")
         .replace(/ة/g, "ه")
@@ -116,21 +113,24 @@
 
     function parsePrice(val) {
       const n = Number(String(val ?? "").replace(/[^\d.]/g, ""));
-      return Number.isFinite(n) && n > 0 ? n : 0;
+      return Number.isFinite(n) && n >= 0 ? n : 0;
     }
 
     function formatEGP(num) {
       return Number(num || 0).toLocaleString("en-EG", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
-    function groupProductsByName(rawList) {
+        function groupProductsByName(rawList) {
       const map = new Map();
-      const sorted = [...rawList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const sorted = [...rawList].sort(
+        (a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0)
+      );
 
       for (const item of sorted) {
         if (!item || !item.imageUrl) continue;
         const cleanName = String(item.name || "ساعة الزمن").trim();
-        const key = normalizeProductKey(cleanName);
+        // إذا كان المنتج مفصولاً (standalone) يأخذ مفتاحاً مستقلاً فلا يندمج مع نفس الاسم
+        const key = item.standalone ? `standalone_${item.id}` : normalizeProductKey(cleanName);
         const price = parsePrice(item.price);
         const oldPrice = parsePrice(item.oldPrice);
 
@@ -147,23 +147,24 @@
         if (!map.has(key)) {
           map.set(key, {
             groupKey: key,
-            name: cleanName,
+            name: item.standalone && item.color ? `${cleanName} — ${item.color}` : cleanName,
             category: String(item.category || (cleanName.includes("عطر") || cleanName.includes("برفان") ? "عطور" : "ساعات")).trim(),
             minPrice: price,
             maxPrice: price,
+            pinned: !!item.pinned,
             latestAt: item.createdAt || 0,
             variants: [variant]
           });
         } else {
           const g = map.get(key);
           g.variants.push(variant);
+          if (item.pinned) g.pinned = true;
           if (price > 0 && (g.minPrice === 0 || price < g.minPrice)) g.minPrice = price;
           if (price > g.maxPrice) g.maxPrice = price;
           if ((item.createdAt || 0) > g.latestAt) g.latestAt = item.createdAt || 0;
         }
       }
 
-      // ترقيم الألوان تلقائياً إذا لم يُحدد اسم للون
       for (const g of map.values()) {
         g.variants = g.variants.map((v, idx) => ({
           ...v,
@@ -174,9 +175,7 @@
       return Array.from(map.values());
     }
 
-    // =========================================================================
-    // 🎨 أيقونات SVG نظيفة مطابقة لهوية التصميم
-    // =========================================================================
+
     const MenuIcon = () => (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -223,10 +222,7 @@
       </svg>
     );
 
-    // =========================================================================
-    // ⌚ كارت الساعة (مع دعم الألوان المتعددة تلقائياً)
-    // =========================================================================
-    function ProductCard({ group, layout, onAddToCart, onOrderNow, onOpenDetail }) {
+    function ProductCard({ group, layout, currency, onAddToCart, onOrderNow, onOpenDetail }) {
       const [activeIdx, setActiveIdx] = useState(0);
       const variant = group.variants[activeIdx] || group.variants[0];
       const hasDiscount = variant.oldPrice > variant.price && variant.price > 0;
@@ -238,7 +234,6 @@
             isList ? "flex-row items-center gap-3 p-3" : "flex-col"
           }`}
         >
-          {/* صورة الساعة */}
           <div
             onClick={() => onOpenDetail(group, activeIdx)}
             className={`relative bg-gray-50 cursor-pointer overflow-hidden shrink-0 ${
@@ -251,8 +246,6 @@
               loading="lazy"
               className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
             />
-
-            {/* شارة خصم أو عدد الألوان */}
             <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
               {hasDiscount && (
                 <span className="px-2 py-0.5 rounded text-[11px] font-extrabold bg-[#e53935] text-white shadow-sm">
@@ -267,10 +260,8 @@
             </div>
           </div>
 
-          {/* تفاصيل الكارت */}
           <div className={`flex-1 flex flex-col justify-between ${isList ? "text-right" : "p-3 text-center"}`}>
             <div>
-              {/* مصغّرات الألوان (Swatches) عند وجود أكثر من لون بنفس الاسم */}
               {group.variants.length > 1 && (
                 <div className={`flex items-center gap-1.5 mb-2 overflow-x-auto no-scrollbar py-0.5 ${isList ? "justify-start" : "justify-center"}`}>
                   {group.variants.map((v, idx) => (
@@ -291,7 +282,6 @@
                 </div>
               )}
 
-              {/* اسم الساعة */}
               <h3
                 onClick={() => onOpenDetail(group, activeIdx)}
                 className="text-[13px] sm:text-[15px] font-extrabold text-gray-900 leading-snug line-clamp-2 cursor-pointer hover:text-[#0b1d3a] min-h-[2.4rem]"
@@ -299,20 +289,18 @@
                 {group.name}
               </h3>
 
-              {/* السعر */}
               <div className={`mt-1.5 mb-3 flex flex-col ${isList ? "items-start" : "items-center"}`}>
                 {hasDiscount && (
                   <span className="text-xs font-bold text-gray-400 line-through">
-                    {formatEGP(variant.oldPrice)} {STORE_CONFIG.currency}
+                    {formatEGP(variant.oldPrice)} {currency}
                   </span>
                 )}
                 <span className={`text-[15px] sm:text-base font-black ${hasDiscount ? "text-[#e53935]" : "text-[#0b1d3a]"}`}>
-                  {variant.price > 0 ? `${formatEGP(variant.price)} ${STORE_CONFIG.currency}` : "تواصل للسعر"}
+                  {variant.price > 0 ? `${formatEGP(variant.price)} ${currency}` : "تواصل للسعر"}
                 </span>
               </div>
             </div>
 
-            {/* أزرار الشراء المطابقة للتصميم */}
             <div className={`flex gap-2 ${isList ? "flex-row max-w-xs" : "flex-col"}`}>
               <button
                 type="button"
@@ -335,62 +323,88 @@
       );
     }
 
-    // =========================================================================
-    // 🏬 التطبيق الرئيسي لمتجر الزمن
-    // =========================================================================
     function App() {
+      const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+      const [adminCategories, setAdminCategories] = useState([]);
       const [rawProducts, setRawProducts] = useState([]);
       const [loading, setLoading] = useState(true);
       const [searchOpen, setSearchOpen] = useState(false);
       const [searchQuery, setSearchQuery] = useState("");
       const [selectedCategory, setSelectedCategory] = useState("الكل");
       const [sortBy, setSortBy] = useState("newest");
-      const [layoutCols, setLayoutCols] = useState(2); // 1 أو 2 على الموبايل
+      const [layoutCols, setLayoutCols] = useState(2);
       const [filterOpen, setFilterOpen] = useState(false);
       const [maxPriceFilter, setMaxPriceFilter] = useState("");
 
-      // السلة (محفوظة في localStorage)
       const [cart, setCart] = useState(() => {
         try { return JSON.parse(localStorage.getItem("alzaman_cart_v1") || "[]"); }
         catch { return []; }
       });
       const [cartOpen, setCartOpen] = useState(false);
-
-      // نافذة تفاصيل المنتج
-      const [detailModal, setDetailModal] = useState(null); // { group, variantIdx }
-
-      // نافذة إتمام الطلب (واتساب)
-      const [checkoutItems, setCheckoutItems] = useState(null); // null أو مصفوفة عناصر
+      const [detailModal, setDetailModal] = useState(null);
+      const [checkoutItems, setCheckoutItems] = useState(null);
       const [customer, setCustomer] = useState({
         name: "", phone: "", governorate: "القاهرة", address: "", notes: ""
       });
       const [submitting, setSubmitting] = useState(false);
-
       const [toast, setToast] = useState("");
 
       useEffect(() => {
         localStorage.setItem("alzaman_cart_v1", JSON.stringify(cart));
       }, [cart]);
 
-      // جلب المنتجات لحظياً من Firebase
+      // جلب الإعدادات + الأقسام + المنتجات لحظياً من Firebase
       useEffect(() => {
-        const ref = db.ref(STORE_CONFIG.productsNode);
-        const handler = ref.on("value", (snap) => {
+        const prodRef = db.ref(NODES.products);
+        const setRef = db.ref(NODES.settings);
+        const catRef = db.ref(NODES.categories);
+
+        const prodHandler = prodRef.on("value", (snap) => {
           const val = snap.val() || {};
-          const arr = Object.entries(val).map(([k, v]) => ({ id: k, ...v }));
-          setRawProducts(arr);
+          setRawProducts(Object.entries(val).map(([k, v]) => ({ id: k, ...v })));
           setLoading(false);
         });
-        return () => ref.off("value", handler);
+
+        const setHandler = setRef.on("value", (snap) => {
+          const val = snap.val();
+          if (val) {
+            setSettings({
+              ...DEFAULT_SETTINGS,
+              ...val,
+              shippingFees: val.shippingFees || {}
+            });
+          }
+        });
+
+        const catHandler = catRef.on("value", (snap) => {
+          const val = snap.val();
+          if (val) {
+            const list = Object.values(val)
+              .map((c) => (typeof c === "string" ? c : c.name))
+              .filter(Boolean);
+            setAdminCategories(list);
+          } else {
+            setAdminCategories([]);
+          }
+        });
+
+        return () => {
+          prodRef.off("value", prodHandler);
+          setRef.off("value", setHandler);
+          catRef.off("value", catHandler);
+        };
       }, []);
 
       const groupedProducts = useMemo(() => groupProductsByName(rawProducts), [rawProducts]);
 
+      // دمج الأقسام المعرفة في لوحة التحكم مع الأقسام الموجودة في المنتجات
       const categories = useMemo(() => {
-        const set = new Set(["الكل"]);
-        groupedProducts.forEach((g) => set.add(g.category));
+        const set = new Set(["الكل", ...adminCategories]);
+        groupedProducts.forEach((g) => {
+          if (g.category) set.add(g.category);
+        });
         return Array.from(set);
-      }, [groupedProducts]);
+      }, [groupedProducts, adminCategories]);
 
       const filteredProducts = useMemo(() => {
         const q = normalizeProductKey(searchQuery);
@@ -412,6 +426,15 @@
 
         return list;
       }, [groupedProducts, searchQuery, selectedCategory, sortBy, maxPriceFilter]);
+
+      const getShippingFee = (gov, subtotal) => {
+        if (settings.freeShippingThreshold > 0 && subtotal >= settings.freeShippingThreshold) return 0;
+        const customFee = settings.shippingFees && settings.shippingFees[gov];
+        if (customFee !== undefined && customFee !== "" && !isNaN(Number(customFee))) {
+          return Number(customFee);
+        }
+        return Number(settings.standardShippingFee || 70);
+      };
 
       const showToast = (msg) => {
         setToast(msg);
@@ -464,7 +487,6 @@
       const cartCount = cart.reduce((s, i) => s + i.qty, 0);
       const cartSubtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
 
-      // إرسال الأوردر عبر واتساب + حفظ نسخة احتياطية في Firebase
       const submitWhatsAppOrder = async (e) => {
         e.preventDefault();
         if (!checkoutItems || !checkoutItems.length) return;
@@ -477,14 +499,14 @@
 
         setSubmitting(true);
         const subtotal = checkoutItems.reduce((s, i) => s + i.price * i.qty, 0);
-        const shipping = subtotal >= STORE_CONFIG.freeShippingThreshold ? 0 : STORE_CONFIG.standardShippingFee;
+        const shipping = getShippingFee(customer.governorate, subtotal);
         const total = subtotal + shipping;
         const orderCode = `ZM-${Date.now().toString().slice(-6)}`;
 
-        // نسخة احتياطية للأوردر في Firebase (لا تعيق الإرسال إذا رُفضت الصلاحية)
         try {
-          await db.ref(`${STORE_CONFIG.ordersNode}/${orderCode}`).set({
+          await db.ref(`${NODES.orders}/${orderCode}`).set({
             orderCode,
+            status: "جديد",
             customer: { ...customer, phone: cleanPhone },
             items: checkoutItems,
             subtotal,
@@ -498,20 +520,20 @@
           .map(
             (item, idx) =>
               `${idx + 1}. *${item.name}* (${item.colorLabel})\n` +
-              `   • الكمية: ${item.qty} × ${formatEGP(item.price)} ${STORE_CONFIG.currency}\n` +
+              `   • الكمية: ${item.qty} × ${formatEGP(item.price)} ${settings.currency}\n` +
               `   • صورة اللون المختار: ${item.imageUrl}`
           )
           .join("\n\n");
 
         const message = [
-          `🛍️ *طلب جديد من متجر ${STORE_CONFIG.name}*`,
+          `🛍️ *طلب جديد من متجر ${settings.name}*`,
           `🔖 رقم الطلب: *#${orderCode}*`,
           `━━━━━━━━━━━━━━`,
           itemsLines,
           `━━━━━━━━━━━━━━`,
-          `💵 المجموع الفرعي: ${formatEGP(subtotal)} ${STORE_CONFIG.currency}`,
-          `🚚 الشحن (${customer.governorate}): ${shipping === 0 ? "مجاني 🎉" : `${shipping} ${STORE_CONFIG.currency}`}`,
-          `💰 *الإجمالي المطلوب: ${formatEGP(total)} ${STORE_CONFIG.currency}*`,
+          `💵 المجموع الفرعي: ${formatEGP(subtotal)} ${settings.currency}`,
+          `🚚 الشحن (${customer.governorate}): ${shipping === 0 ? "مجاني 🎉" : `${shipping} ${settings.currency}`}`,
+          `💰 *الإجمالي المطلوب: ${formatEGP(total)} ${settings.currency}*`,
           `━━━━━━━━━━━━━━`,
           `👤 الاسم: ${customer.name.trim()}`,
           `📱 الموبايل: ${cleanPhone}`,
@@ -522,9 +544,8 @@
           .filter(Boolean)
           .join("\n");
 
-        const waUrl = `https://wa.me/${STORE_CONFIG.whatsappOrderPhone}?text=${encodeURIComponent(message)}`;
+        const waUrl = `https://wa.me/${settings.whatsappOrderPhone}?text=${encodeURIComponent(message)}`;
 
-        // تفريغ السلة إذا كان الطلب قادماً من السلة
         if (checkoutItems === cart) {
           setCart([]);
           setCartOpen(false);
@@ -536,69 +557,57 @@
       };
 
       const checkoutSubtotal = (checkoutItems || []).reduce((s, i) => s + i.price * i.qty, 0);
-      const checkoutShipping = checkoutSubtotal >= STORE_CONFIG.freeShippingThreshold ? 0 : STORE_CONFIG.standardShippingFee;
+      const checkoutShipping = getShippingFee(customer.governorate, checkoutSubtotal);
 
       return (
         <div className="min-h-screen bg-white text-gray-900">
-          {/* إشعار Toast سريع */}
           {toast && (
             <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#0b1d3a] text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-full shadow-xl">
               {toast}
             </div>
           )}
 
-          {/* 1️⃣ الشريط العلوي المتحرك (نفس فكرة شريط الشحن المجاني) */}
+          {/* الشريط العلوي المتحرك */}
           <div className="bg-gray-50 border-b border-gray-200 overflow-hidden py-2">
             <div className="marquee-track text-xs sm:text-sm font-black text-[#e53935]">
-              شحن مجاني للطلبات فوق {formatEGP(STORE_CONFIG.freeShippingThreshold)} ج.م 🚚 &nbsp;&nbsp;•&nbsp;&nbsp; الدفع عند الاستلام مع إمكانية المعاينة قبل الدفع 🇪🇬 &nbsp;&nbsp;•&nbsp;&nbsp; متجر {STORE_CONFIG.name} {STORE_CONFIG.subtitle} ⌚✨
+              {settings.freeShippingThreshold > 0 && `شحن مجاني للطلبات فوق ${formatEGP(settings.freeShippingThreshold)} ${settings.currency} 🚚 • `}
+              {settings.marqueeText}
             </div>
           </div>
 
-          {/* 2️⃣ الهيدر الثابت */}
+          {/* الهيدر الثابت مع اللوجو الرئيسي (صورة الأيقونة) */}
           <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-100">
             <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-              {/* يمين: القائمة + البحث */}
               <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setFilterOpen(true)}
-                  aria-label="القائمة والفلاتر"
-                  className="p-1.5 text-gray-800 hover:text-[#0b1d3a]"
-                >
+                <button onClick={() => setFilterOpen(true)} aria-label="القائمة والفلاتر" className="p-1.5 text-gray-800 hover:text-[#0b1d3a]">
                   <MenuIcon />
                 </button>
-                <button
-                  onClick={() => setSearchOpen((s) => !s)}
-                  aria-label="بحث"
-                  className="p-1.5 text-gray-800 hover:text-[#0b1d3a]"
-                >
+                <button onClick={() => setSearchOpen((s) => !s)} aria-label="بحث" className="p-1.5 text-gray-800 hover:text-[#0b1d3a]">
                   <SearchIcon cls="w-6 h-6" />
                 </button>
               </div>
 
-              {/* المنتصف: شعار متجر الزمن */}
+              {/* المنتصف: اللوجو الرئيسي بصورة الأيقونة */}
               <div
                 onClick={() => { setSelectedCategory("الكل"); setSearchQuery(""); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                className="flex flex-col items-center cursor-pointer select-none"
+                className="flex items-center gap-2 cursor-pointer select-none"
               >
-                <div className="flex items-center gap-1.5">
-                  <span className="w-7 h-7 rounded-full border-2 border-[#0b1d3a] flex items-center justify-center text-xs font-black text-[#0b1d3a]">
-                    ز
+                <img
+                  src={settings.logoUrl}
+                  alt={settings.name}
+                  className="w-10 h-10 rounded-full object-cover border border-gray-200 shadow-sm"
+                />
+                <div className="flex flex-col">
+                  <span className="text-lg font-black tracking-tight text-[#0b1d3a] leading-tight">
+                    {settings.name}
                   </span>
-                  <span className="text-xl font-black tracking-tight text-[#0b1d3a]">
-                    {STORE_CONFIG.name}
+                  <span className="text-[10px] font-extrabold text-gray-500 -mt-0.5">
+                    {settings.subtitle}
                   </span>
                 </div>
-                <span className="text-[10px] font-extrabold text-gray-500 -mt-1">
-                  {STORE_CONFIG.subtitle}
-                </span>
               </div>
 
-              {/* يسار: أيقونة السلة مع العداد الأحمر */}
-              <button
-                onClick={() => setCartOpen(true)}
-                aria-label="السلة"
-                className="relative p-1.5 text-gray-800 hover:text-[#0b1d3a]"
-              >
+              <button onClick={() => setCartOpen(true)} aria-label="السلة" className="relative p-1.5 text-gray-800 hover:text-[#0b1d3a]">
                 <CartIcon />
                 <span className="absolute -top-0.5 -left-1 min-w-[20px] h-5 px-1 rounded-full bg-[#e53935] text-white text-[11px] font-black flex items-center justify-center">
                   {cartCount}
@@ -606,7 +615,6 @@
               </button>
             </div>
 
-            {/* شريط البحث القابل للفتح */}
             {searchOpen && (
               <div className="px-4 pb-3 max-w-2xl mx-auto">
                 <div className="relative">
@@ -622,10 +630,7 @@
                     <SearchIcon cls="w-4 h-4" />
                   </span>
                   {searchQuery && (
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
-                    >
+                    <button onClick={() => setSearchQuery("")} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700">
                       <CloseIcon />
                     </button>
                   )}
@@ -634,34 +639,22 @@
             )}
           </header>
 
-          {/* 3️⃣ شريط الفلترة وتبديل العرض والترتيب (مطابق للسكرين شوت) */}
+          {/* شريط الفلترة وتبديل العرض والترتيب */}
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between border-b border-gray-100">
-            <button
-              onClick={() => setFilterOpen(true)}
-              className="flex items-center gap-1.5 text-sm font-bold text-gray-800 hover:text-[#0b1d3a]"
-            >
+            <button onClick={() => setFilterOpen(true)} className="flex items-center gap-1.5 text-sm font-bold text-gray-800 hover:text-[#0b1d3a]">
               <FilterIcon />
               <span>تصفية</span>
             </button>
 
-            {/* تبديل عرض عمود واحد / عمودين */}
             <div className="flex items-center gap-1 border border-gray-300 rounded-md p-0.5">
-              <button
-                onClick={() => setLayoutCols(1)}
-                title="عرض قائمة"
-                className={`p-1 rounded ${layoutCols === 1 ? "bg-gray-900 text-white" : "text-gray-500"}`}
-              >
+              <button onClick={() => setLayoutCols(1)} title="عرض قائمة" className={`p-1 rounded ${layoutCols === 1 ? "bg-gray-900 text-white" : "text-gray-500"}`}>
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 16 16">
                   <rect x="1" y="2" width="14" height="3" rx="0.5" />
                   <rect x="1" y="6.5" width="14" height="3" rx="0.5" />
                   <rect x="1" y="11" width="14" height="3" rx="0.5" />
                 </svg>
               </button>
-              <button
-                onClick={() => setLayoutCols(2)}
-                title="عرض شبكي"
-                className={`p-1 rounded ${layoutCols === 2 ? "bg-gray-900 text-white" : "text-gray-500"}`}
-              >
+              <button onClick={() => setLayoutCols(2)} title="عرض شبكي" className={`p-1 rounded ${layoutCols === 2 ? "bg-gray-900 text-white" : "text-gray-500"}`}>
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 16 16">
                   <rect x="1.5" y="2" width="5.5" height="12" rx="0.8" />
                   <rect x="9" y="2" width="5.5" height="12" rx="0.8" />
@@ -669,12 +662,7 @@
               </button>
             </div>
 
-            {/* الترتيب */}
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="text-sm font-bold text-gray-800 bg-transparent outline-none cursor-pointer"
-            >
+            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="text-sm font-bold text-gray-800 bg-transparent outline-none cursor-pointer">
               <option value="newest">الأحدث</option>
               <option value="price_asc">السعر: الأقل</option>
               <option value="price_desc">السعر: الأعلى</option>
@@ -683,16 +671,14 @@
           </div>
 
           {/* شريط الأقسام السريع */}
-          {categories.length > 2 && (
+          {categories.length > 1 && (
             <div className="max-w-7xl mx-auto px-4 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-4 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${
-                    selectedCategory === cat
-                      ? "bg-[#0b1d3a] text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    selectedCategory === cat ? "bg-[#0b1d3a] text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
                   {cat}
@@ -701,7 +687,7 @@
             </div>
           )}
 
-          {/* 4️⃣ شبكة المنتجات */}
+          {/* شبكة المنتجات */}
           <main className="max-w-7xl mx-auto px-3 sm:px-4 py-4">
             {loading ? (
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -712,26 +698,18 @@
             ) : filteredProducts.length === 0 ? (
               <div className="text-center py-20">
                 <p className="text-lg font-extrabold text-gray-700">لا توجد منتجات مطابقة حالياً</p>
-                <button
-                  onClick={() => { setSearchQuery(""); setSelectedCategory("الكل"); setMaxPriceFilter(""); }}
-                  className="mt-4 navy-btn px-6 py-2 rounded-full text-sm font-bold"
-                >
-                  عرض كل الساعات
+                <button onClick={() => { setSearchQuery(""); setSelectedCategory("الكل"); setMaxPriceFilter(""); }} className="mt-4 navy-btn px-6 py-2 rounded-full text-sm font-bold">
+                  عرض كل المنتجات
                 </button>
               </div>
             ) : (
-              <div
-                className={
-                  layoutCols === 1
-                    ? "grid grid-cols-1 md:grid-cols-2 gap-3.5"
-                    : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
-                }
-              >
+              <div className={layoutCols === 1 ? "grid grid-cols-1 md:grid-cols-2 gap-3.5" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"}>
                 {filteredProducts.map((group) => (
                   <ProductCard
                     key={group.groupKey}
                     group={group}
                     layout={layoutCols}
+                    currency={settings.currency}
                     onAddToCart={addToCart}
                     onOrderNow={openDirectOrder}
                     onOpenDetail={(g, idx) => setDetailModal({ group: g, variantIdx: idx })}
@@ -741,9 +719,9 @@
             )}
           </main>
 
-          {/* 5️⃣ زر واتساب العائم */}
+          {/* زر واتساب العائم */}
           <a
-            href={`https://wa.me/${STORE_CONFIG.whatsappOrderPhone}?text=${encodeURIComponent(`مرحباً متجر ${STORE_CONFIG.name}، أريد الاستفسار عن الساعات المتاحة`)}`}
+            href={`https://wa.me/${settings.whatsappOrderPhone}?text=${encodeURIComponent(`مرحباً متجر ${settings.name}، أريد الاستفسار عن المنتجات المتاحة`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="fixed bottom-20 left-3 z-30 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs sm:text-sm font-extrabold transition"
@@ -752,33 +730,21 @@
             <span>تواصل عبر واتساب</span>
           </a>
 
-          {/* 6️⃣ الشريط السفلي الثابت (Bottom Navigation Bar) */}
+          {/* الشريط السفلي الثابت */}
           <nav className="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-gray-200 h-16 px-2 flex items-center justify-around">
-            <button
-              onClick={() => { setSelectedCategory("الكل"); setSearchQuery(""); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className="flex flex-col items-center gap-0.5 text-gray-800 hover:text-[#0b1d3a]"
-            >
+            <button onClick={() => { setSelectedCategory("الكل"); setSearchQuery(""); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex flex-col items-center gap-0.5 text-gray-800 hover:text-[#0b1d3a]">
               <HomeIcon />
               <span className="text-[11px] font-bold">الرئيسية</span>
             </button>
-            <button
-              onClick={() => { setSearchOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className="flex flex-col items-center gap-0.5 text-gray-600 hover:text-[#0b1d3a]"
-            >
+            <button onClick={() => { setSearchOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex flex-col items-center gap-0.5 text-gray-600 hover:text-[#0b1d3a]">
               <SearchIcon />
               <span className="text-[11px] font-bold">بحث</span>
             </button>
-            <button
-              onClick={() => setFilterOpen(true)}
-              className="flex flex-col items-center gap-0.5 text-gray-600 hover:text-[#0b1d3a]"
-            >
+            <button onClick={() => setFilterOpen(true)} className="flex flex-col items-center gap-0.5 text-gray-600 hover:text-[#0b1d3a]">
               <GridIcon />
               <span className="text-[11px] font-bold">الأقسام</span>
             </button>
-            <button
-              onClick={() => setCartOpen(true)}
-              className="relative flex flex-col items-center gap-0.5 text-gray-800 hover:text-[#0b1d3a]"
-            >
+            <button onClick={() => setCartOpen(true)} className="relative flex flex-col items-center gap-0.5 text-gray-800 hover:text-[#0b1d3a]">
               <CartIcon cls="w-5 h-5" />
               <span className="text-[11px] font-bold">السلة</span>
               <span className="absolute -top-1.5 -left-2 min-w-[18px] h-[18px] px-1 rounded-full bg-gray-900 text-white text-[10px] font-black flex items-center justify-center">
@@ -787,7 +753,7 @@
             </button>
           </nav>
 
-          {/* ================= نافذة تفاصيل الساعة والألوان ================= */}
+          {/* نافذة تفاصيل المنتج */}
           {detailModal && (() => {
             const { group, variantIdx } = detailModal;
             const v = group.variants[variantIdx] || group.variants[0];
@@ -796,32 +762,26 @@
                 <div className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
                   <div className="relative aspect-square bg-gray-50 max-h-80 w-full">
                     <img src={v.imageUrl} alt={group.name} className="w-full h-full object-contain" />
-                    <button
-                      onClick={() => setDetailModal(null)}
-                      className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center text-gray-800"
-                    >
+                    <button onClick={() => setDetailModal(null)} className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center text-gray-800">
                       <CloseIcon />
                     </button>
                   </div>
-
                   <div className="p-5">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-extrabold mb-1.5">{group.category}</span>
                     <h2 className="text-lg font-black text-gray-900">{group.name}</h2>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-xl font-black text-[#e53935]">
-                        {v.price > 0 ? `${formatEGP(v.price)} ${STORE_CONFIG.currency}` : "تواصل للسعر"}
+                        {v.price > 0 ? `${formatEGP(v.price)} ${settings.currency}` : "تواصل للسعر"}
                       </span>
                       {v.oldPrice > v.price && (
                         <span className="text-sm font-bold text-gray-400 line-through">
-                          {formatEGP(v.oldPrice)} {STORE_CONFIG.currency}
+                          {formatEGP(v.oldPrice)} {settings.currency}
                         </span>
                       )}
                     </div>
-
                     {v.description && v.description !== "وصف المنتج يظهر هنا..." && (
                       <p className="text-sm text-gray-600 font-semibold mt-2 leading-relaxed">{v.description}</p>
                     )}
-
-                    {/* اختيار اللون */}
                     {group.variants.length > 1 && (
                       <div className="mt-4">
                         <p className="text-xs font-extrabold text-gray-700 mb-2">
@@ -842,18 +802,11 @@
                         </div>
                       </div>
                     )}
-
                     <div className="grid grid-cols-2 gap-2.5 mt-6">
-                      <button
-                        onClick={() => { addToCart(group, v); setDetailModal(null); }}
-                        className="py-3 rounded-full border-2 border-[#0b1d3a] text-[#0b1d3a] font-extrabold text-sm hover:bg-gray-50"
-                      >
+                      <button onClick={() => { addToCart(group, v); setDetailModal(null); }} className="py-3 rounded-full border-2 border-[#0b1d3a] text-[#0b1d3a] font-extrabold text-sm hover:bg-gray-50">
                         أضف للسلة
                       </button>
-                      <button
-                        onClick={() => { setDetailModal(null); openDirectOrder(group, v); }}
-                        className="navy-btn py-3 rounded-full font-extrabold text-sm flex items-center justify-center gap-1.5"
-                      >
+                      <button onClick={() => { setDetailModal(null); openDirectOrder(group, v); }} className="navy-btn py-3 rounded-full font-extrabold text-sm flex items-center justify-center gap-1.5">
                         <BagIcon />
                         <span>اطلب الآن</span>
                       </button>
@@ -864,27 +817,26 @@
             );
           })()}
 
-          {/* ================= درج السلة (Cart Drawer) ================= */}
+          {/* درج السلة */}
           {cartOpen && (
             <div className="fixed inset-0 z-50 bg-black/50 flex justify-end" onClick={() => setCartOpen(false)}>
               <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl" onClick={(e) => e.stopPropagation()}>
                 <div className="p-4 border-b border-gray-100 flex items-center justify-between">
                   <h2 className="text-lg font-black text-[#0b1d3a]">سلة المشتريات ({cartCount})</h2>
-                  <button onClick={() => setCartOpen(false)} className="p-1.5 text-gray-500 hover:text-gray-900">
-                    <CloseIcon />
-                  </button>
+                  <button onClick={() => setCartOpen(false)} className="p-1.5 text-gray-500 hover:text-gray-900"><CloseIcon /></button>
                 </div>
 
-                {/* شريط تقدم الشحن المجاني */}
-                <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100 text-xs font-bold text-center">
-                  {cartSubtotal >= STORE_CONFIG.freeShippingThreshold ? (
-                    <span className="text-emerald-600">🎉 مبروك! حصلت على شحن مجاني لطلبك</span>
-                  ) : (
-                    <span className="text-gray-700">
-                      أضف منتجات بقيمة <span className="text-[#e53935] font-black">{formatEGP(STORE_CONFIG.freeShippingThreshold - cartSubtotal)} ج.م</span> للحصول على شحن مجاني 🚚
-                    </span>
-                  )}
-                </div>
+                {settings.freeShippingThreshold > 0 && (
+                  <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100 text-xs font-bold text-center">
+                    {cartSubtotal >= settings.freeShippingThreshold ? (
+                      <span className="text-emerald-600">🎉 مبروك! حصلت على شحن مجاني لطلبك</span>
+                    ) : (
+                      <span className="text-gray-700">
+                        أضف منتجات بقيمة <span className="text-[#e53935] font-black">{formatEGP(settings.freeShippingThreshold - cartSubtotal)} {settings.currency}</span> للحصول على شحن مجاني 🚚
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                   {cart.length === 0 ? (
@@ -896,9 +848,7 @@
                         <div className="flex-1 min-w-0">
                           <h4 className="text-sm font-extrabold text-gray-900 truncate">{item.name}</h4>
                           <p className="text-[11px] font-bold text-gray-500">{item.colorLabel}</p>
-                          <p className="text-sm font-black text-[#0b1d3a] mt-0.5">
-                            {formatEGP(item.price)} {STORE_CONFIG.currency}
-                          </p>
+                          <p className="text-sm font-black text-[#0b1d3a] mt-0.5">{formatEGP(item.price)} {settings.currency}</p>
                         </div>
                         <div className="flex items-center gap-2 bg-gray-100 rounded-full px-2 py-1">
                           <button onClick={() => updateCartQty(item.variantId, -1)} className="w-6 h-6 font-black text-gray-700">-</button>
@@ -914,12 +864,9 @@
                   <div className="p-4 border-t border-gray-100 bg-white space-y-3">
                     <div className="flex items-center justify-between text-sm font-extrabold">
                       <span>المجموع الفرعي:</span>
-                      <span className="text-lg font-black text-[#0b1d3a]">{formatEGP(cartSubtotal)} {STORE_CONFIG.currency}</span>
+                      <span className="text-lg font-black text-[#0b1d3a]">{formatEGP(cartSubtotal)} {settings.currency}</span>
                     </div>
-                    <button
-                      onClick={() => setCheckoutItems(cart)}
-                      className="navy-btn w-full py-3.5 rounded-full font-black text-sm flex items-center justify-center gap-2"
-                    >
+                    <button onClick={() => setCheckoutItems(cart)} className="navy-btn w-full py-3.5 rounded-full font-black text-sm flex items-center justify-center gap-2">
                       <WhatsAppIcon cls="w-5 h-5" />
                       <span>إتمام الطلب عبر واتساب</span>
                     </button>
@@ -929,22 +876,15 @@
             </div>
           )}
 
-          {/* ================= نافذة إتمام الطلب (Checkout Modal) ================= */}
+          {/* نافذة إتمام الطلب مع حساب الشحن حسب المحافظة */}
           {checkoutItems && (
             <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setCheckoutItems(null)}>
-              <form
-                onSubmit={submitWhatsAppOrder}
-                onClick={(e) => e.stopPropagation()}
-                className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto space-y-3.5"
-              >
+              <form onSubmit={submitWhatsAppOrder} onClick={(e) => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto space-y-3.5">
                 <div className="flex items-center justify-between pb-2 border-b border-gray-100">
                   <h2 className="text-lg font-black text-[#0b1d3a]">تأكيد الطلب — الدفع عند الاستلام</h2>
-                  <button type="button" onClick={() => setCheckoutItems(null)} className="text-gray-500">
-                    <CloseIcon />
-                  </button>
+                  <button type="button" onClick={() => setCheckoutItems(null)} className="text-gray-500"><CloseIcon /></button>
                 </div>
 
-                {/* ملخص المنتجات المطلوبة */}
                 <div className="bg-gray-50 rounded-2xl p-3 space-y-2 max-h-36 overflow-y-auto">
                   {checkoutItems.map((it) => (
                     <div key={it.variantId} className="flex items-center gap-2.5 text-xs">
@@ -953,92 +893,61 @@
                         <p className="font-extrabold text-gray-900 truncate">{it.name}</p>
                         <p className="text-gray-500 font-bold">{it.colorLabel} × {it.qty}</p>
                       </div>
-                      <span className="font-black text-[#0b1d3a]">{formatEGP(it.price * it.qty)} ج.م</span>
+                      <span className="font-black text-[#0b1d3a]">{formatEGP(it.price * it.qty)} {settings.currency}</span>
                     </div>
                   ))}
                 </div>
 
                 <div>
                   <label className="block text-xs font-extrabold text-gray-700 mb-1">الاسم بالكامل *</label>
-                  <input
-                    type="text"
-                    required
-                    value={customer.name}
-                    onChange={(e) => setCustomer({ ...customer, name: e.target.value })}
-                    placeholder="مثال: أحمد محمد"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-[#0b1d3a] outline-none text-sm font-bold"
-                  />
+                  <input type="text" required value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} placeholder="مثال: أحمد محمد" className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-[#0b1d3a] outline-none text-sm font-bold" />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-xs font-extrabold text-gray-700 mb-1">رقم الموبايل *</label>
-                    <input
-                      type="tel"
-                      required
-                      value={customer.phone}
-                      onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
-                      placeholder="01xxxxxxxxx"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-[#0b1d3a] outline-none text-sm font-bold"
-                    />
+                    <input type="tel" required value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} placeholder="01xxxxxxxxx" className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-[#0b1d3a] outline-none text-sm font-bold" />
                   </div>
                   <div>
                     <label className="block text-xs font-extrabold text-gray-700 mb-1">المحافظة *</label>
-                    <select
-                      value={customer.governorate}
-                      onChange={(e) => setCustomer({ ...customer, governorate: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:border-[#0b1d3a] outline-none text-sm font-bold bg-white"
-                    >
-                      {EGYPT_GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}
+                    <select value={customer.governorate} onChange={(e) => setCustomer({ ...customer, governorate: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:border-[#0b1d3a] outline-none text-sm font-bold bg-white">
+                      {EGYPT_GOVERNORATES.map((g) => (
+                        <option key={g} value={g}>
+                          {g} ({getShippingFee(g, 0)} {settings.currency})
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-extrabold text-gray-700 mb-1">العنوان بالتفصيل *</label>
-                  <textarea
-                    rows="2"
-                    required
-                    value={customer.address}
-                    onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
-                    placeholder="المنطقة / الشارع / رقم العمارة / علامة مميزة"
-                    className="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#0b1d3a] outline-none text-sm font-bold resize-none"
-                  />
+                  <textarea rows="2" required value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} placeholder="المنطقة / الشارع / رقم العمارة / علامة مميزة" className="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#0b1d3a] outline-none text-sm font-bold resize-none" />
                 </div>
 
                 <div>
                   <label className="block text-xs font-extrabold text-gray-700 mb-1">ملاحظات إضافية (اختياري)</label>
-                  <input
-                    type="text"
-                    value={customer.notes}
-                    onChange={(e) => setCustomer({ ...customer, notes: e.target.value })}
-                    placeholder="ميعاد استلام مناسب أو طلب تغليف هدية..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#0b1d3a] outline-none text-sm font-bold"
-                  />
+                  <input type="text" value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} placeholder="ميعاد استلام مناسب أو طلب تغليف هدية..." className="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#0b1d3a] outline-none text-sm font-bold" />
                 </div>
 
                 <div className="bg-gray-50 rounded-2xl p-3 text-xs font-extrabold space-y-1">
                   <div className="flex justify-between text-gray-600">
                     <span>المجموع:</span>
-                    <span>{formatEGP(checkoutSubtotal)} {STORE_CONFIG.currency}</span>
+                    <span>{formatEGP(checkoutSubtotal)} {settings.currency}</span>
                   </div>
                   <div className="flex justify-between text-gray-600">
-                    <span>الشحن:</span>
+                    <span>الشحن ({customer.governorate}):</span>
                     <span className={checkoutShipping === 0 ? "text-emerald-600" : ""}>
-                      {checkoutShipping === 0 ? "مجاني 🎉" : `${checkoutShipping} ${STORE_CONFIG.currency}`}
+                      {checkoutShipping === 0 ? "مجاني 🎉" : `${checkoutShipping} ${settings.currency}`}
                     </span>
                   </div>
                   <div className="flex justify-between text-base font-black text-[#0b1d3a] pt-1 border-t border-gray-200">
                     <span>الإجمالي:</span>
-                    <span>{formatEGP(checkoutSubtotal + checkoutShipping)} {STORE_CONFIG.currency}</span>
+                    <span>{formatEGP(checkoutSubtotal + checkoutShipping)} {settings.currency}</span>
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-sm flex items-center justify-center gap-2 shadow-md transition"
-                >
+                <button type="submit" disabled={submitting} className="w-full py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-sm flex items-center justify-center gap-2 shadow-md transition">
                   <WhatsAppIcon cls="w-5 h-5" />
                   <span>{submitting ? "جاري تجهيز الطلب..." : "إرسال الطلب الآن عبر واتساب"}</span>
                 </button>
@@ -1046,7 +955,7 @@
             </div>
           )}
 
-          {/* ================= درج الفلترة والأقسام ================= */}
+          {/* درج الفلترة والأقسام */}
           {filterOpen && (
             <div className="fixed inset-0 z-50 bg-black/50 flex justify-start" onClick={() => setFilterOpen(false)}>
               <div className="bg-white w-72 h-full p-5 flex flex-col gap-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
@@ -1073,20 +982,11 @@
                 </div>
 
                 <div>
-                  <p className="text-xs font-extrabold text-gray-500 mb-2">الحد الأقصى للسعر (ج.م)</p>
-                  <input
-                    type="number"
-                    value={maxPriceFilter}
-                    onChange={(e) => setMaxPriceFilter(e.target.value)}
-                    placeholder="مثال: 5000"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm font-bold outline-none focus:border-[#0b1d3a]"
-                  />
+                  <p className="text-xs font-extrabold text-gray-500 mb-2">الحد الأقصى للسعر ({settings.currency})</p>
+                  <input type="number" value={maxPriceFilter} onChange={(e) => setMaxPriceFilter(e.target.value)} placeholder="مثال: 5000" className="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm font-bold outline-none focus:border-[#0b1d3a]" />
                 </div>
 
-                <button
-                  onClick={() => { setSelectedCategory("الكل"); setMaxPriceFilter(""); setSearchQuery(""); setFilterOpen(false); }}
-                  className="mt-auto py-2.5 rounded-full border border-gray-300 text-sm font-extrabold text-gray-700"
-                >
+                <button onClick={() => { setSelectedCategory("الكل"); setMaxPriceFilter(""); setSearchQuery(""); setFilterOpen(false); }} className="mt-auto py-2.5 rounded-full border border-gray-300 text-sm font-extrabold text-gray-700">
                   إعادة تعيين الفلاتر
                 </button>
               </div>
