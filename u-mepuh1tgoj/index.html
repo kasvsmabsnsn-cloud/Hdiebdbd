@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070b16">
+<title>الزمن - للعطور والساعات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#f1f4fa;--surface:#fff;--navy:#101b38;--blue:#4263eb;
+ --purple:#7655d9;--text:#17213b;--muted:#8190a8;
+ --border:#e7ebf3;--green:#0ca678;--red:#e5484d;
+ --orange:#e49b24;--shadow:0 8px 30px rgba(24,39,75,.07);
+}
+*{box-sizing:border-box;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;min-height:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);padding-bottom:90px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.ic{width:17px;height:17px;flex-shrink:0;display:inline-block}
+.ic-sm{width:14px;height:14px;flex-shrink:0;display:inline-block}
+
+.top-header{
+ position:sticky;top:0;z-index:30;padding:13px 15px;
+ background:rgba(255,255,255,.88);backdrop-filter:blur(18px);
+ -webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(220,228,242,.8)
+}
+.header-inner{max-width:1000px;margin:auto}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-icon{
+ width:43px;height:43px;border-radius:14px;display:grid;place-items:center;
+ color:white;font-weight:900;font-size:17px;
+ background:linear-gradient(135deg,#16294e,#526ef5);
+ box-shadow:0 5px 15px #526ef544
+}
+.brand-name{font-size:14px;font-weight:900;color:var(--navy)}
+.brand-sub{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:1px}
+.status-badge{padding:6px 12px;border-radius:30px;font-size:10px;font-weight:900;white-space:nowrap}
+.st-online{background:#e5f8f0;color:#079568}
+.st-locked{background:#ffeded;color:#df333d}
+.st-offline{background:#eef1f6;color:#77849a}
+.device-header{
+ margin-top:12px;padding:11px 13px;background:linear-gradient(120deg,#17294e,#263e72);
+ border-radius:15px;color:white;display:flex;align-items:center;gap:10px;
+ box-shadow:0 5px 17px #17294e22
+}
+.device-symbol{
+ width:36px;height:36px;flex-shrink:0;border-radius:11px;
+ background:#ffffff1a;display:grid;place-items:center;color:#dce6ff
+}
+.device-info{flex:1;min-width:0}
+.device-info strong{display:block;font-size:12px;font-weight:900}
+.device-info small{font-size:10px;color:#c3d0ee}
+.device-select{
+ width:115px;max-width:38%;padding:7px 6px;border:1px solid #ffffff30;
+ border-radius:10px;background:#ffffff17;color:white;font-size:10px;font-weight:800;outline:none
+}
+.device-select option{color:#111;background:white}
+
+.container{max-width:1000px;margin:auto;padding:15px}
+.section{display:none}
+.section.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.card{background:white;border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin:5px 2px 11px}
+.section-heading h3{margin:0;font-size:14px;font-weight:900;color:var(--navy);display:flex;align-items:center;gap:6px}
+.section-heading small,.section-link{font-size:10px;color:var(--muted);font-weight:800}
+.section-link{color:var(--blue);background:none;border:0;padding:0;display:inline-flex;align-items:center;gap:4px}
+
+/* لوحة التحليل البياني: منحنى + دائرة مدمجة */
+.analytics-card{padding:15px;margin-bottom:15px}
+.analytics-grid{display:grid;grid-template-columns:1.45fr .95fr;gap:12px;align-items:center}
+@media(max-width:520px){.analytics-grid{grid-template-columns:1.25fr 1fr;gap:8px}}
+.chart-box{
+ background:#f7f9fe;border:1px solid #e7ecf7;border-radius:16px;padding:10px 10px 6px
+}
+.chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.chart-head span{font-size:10px;font-weight:900;color:var(--navy)}
+.chart-head small{font-size:9px;font-weight:800;color:var(--blue)}
+.curve-svg{width:100%;height:96px;display:block;overflow:visible}
+.chart-axis{display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:var(--muted);margin-top:3px;padding:0 2px}
+
+.donut-box{
+ background:#f7f9fe;border:1px solid #e7ecf7;border-radius:16px;padding:10px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center
+}
+.donut-wrap{position:relative;width:82px;height:82px}
+.donut-wrap svg{width:82px;height:82px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#e4eaf6;stroke-width:8}
+.ring-fg{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-center strong{font-size:16px;font-weight:900;color:var(--navy);line-height:1.1}
+.donut-center span{font-size:8.5px;font-weight:800;color:var(--muted)}
+.donut-caption{font-size:10px;font-weight:900;color:var(--navy);margin-top:7px}
+
+.mini-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.kpi-chip{
+ background:#f8faff;border:1px solid #e7ebf3;border-radius:13px;padding:8px 6px;
+ text-align:center
+}
+.kpi-chip strong{display:block;font-size:15px;font-weight:900;color:var(--navy);line-height:1.2}
+.kpi-chip span{font-size:9.5px;font-weight:800;color:var(--muted)}
+.kpi-chip.k-green strong{color:var(--green)}
+.kpi-chip.k-red strong{color:var(--red)}
+.kpi-chip.k-orange strong{color:var(--orange)}
+
+/* أزرار التحكم السريع */
+.quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.q-btn{
+ min-height:50px;padding:10px 10px;border-radius:15px;border:1px solid var(--border);
+ background:white;color:var(--navy);font-size:11px;font-weight:900;
+ display:flex;align-items:center;justify-content:center;gap:7px;
+ box-shadow:0 3px 10px #14234508;transition:.2s
+}
+.q-btn:active{transform:scale(.97)}
+.q-btn.primary{background:linear-gradient(120deg,#253e79,#526ef5);color:white;border:0}
+.q-btn.danger{background:#fff1f1;color:#d93640;border-color:#ffd6d6}
+.q-btn.success{background:#e9f9f2;color:#079568;border-color:#c6f0dc}
+
+/* بطاقات الرئيسية المدمجة (إدارة المستخدم + سجل النشاط) */
+.home-block{padding:15px;margin-bottom:14px}
+.pause-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.pause-pill{
+ border:1px solid #d9e2f5;background:#f5f8ff;color:var(--navy);
+ border-radius:11px;padding:7px 4px;font-size:10.5px;font-weight:900;transition:.16s
+}
+.pause-pill:active{transform:scale(.96);background:#e6eeff}
+.home-log-item{
+ display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+ padding:9px 0;border-bottom:1px solid var(--border)
+}
+.home-log-item:last-child{border-bottom:0;padding-bottom:2px}
+
+.student-tile{
+ background:white;border:1px solid var(--border);border-radius:16px;
+ padding:14px;margin-bottom:10px;display:flex;align-items:center;
+ justify-content:space-between;gap:10px;transition:.2s;cursor:pointer
+}
+.student-tile.selected{border:1.5px solid var(--blue);background:#f5f7ff}
+.student-name{font-size:13px;font-weight:900;color:var(--navy)}
+.student-model{font-size:10px;color:var(--muted);margin-top:3px}
+
+.toolbar{display:flex;gap:8px;margin-bottom:12px}
+.toolbar input,.toolbar select,.settings-input{
+ min-width:0;width:100%;padding:10px 12px;background:white;
+ border:1px solid var(--border);border-radius:12px;outline:none;
+ color:var(--text);font-size:12px;font-weight:700
+}
+.toolbar select{flex:1}.toolbar input{flex:1.4}
+input:focus,select:focus{border-color:var(--blue)}
+.filter-pills{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.filter-pills::-webkit-scrollbar{display:none}
+.pill{
+ flex-shrink:0;padding:7px 15px;border-radius:30px;background:white;
+ border:1px solid var(--border);color:var(--muted);font-size:10px;font-weight:900
+}
+.pill.active{background:var(--navy);color:white;border-color:var(--navy)}
+
+/* قسم التطبيقات كما هو */
+.apps-panel{
+ background:linear-gradient(145deg,#fff,#f8faff);border:1px solid #e3e9f5;
+ border-radius:22px;padding:12px;box-shadow:var(--shadow);
+ width:100%;max-width:100%;overflow:hidden
+}
+.apps-panel-head{display:flex;align-items:center;justify-content:space-between;padding:2px 3px 12px}
+.apps-panel-head strong{font-size:12px;font-weight:900;color:var(--navy)}
+.apps-panel-head span{font-size:10px;color:var(--muted);font-weight:700}
+.apps-viewport{
+ width:100%;max-width:100%;height:min(55vh,520px);min-height:240px;
+ overflow:auto;overscroll-behavior:contain;border-radius:15px;padding:3px;
+ background:#f3f6fc;scrollbar-width:thin;scrollbar-color:#aab7d0 transparent;
+ touch-action:pan-x pan-y
+}
+.apps-viewport::-webkit-scrollbar{width:5px;height:5px}
+.apps-viewport::-webkit-scrollbar-thumb{background:#bdc9df;border-radius:20px}
+.launcher-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%}
+@media(min-width:430px){.launcher-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:650px){.launcher-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:900px){.launcher-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.app-cell{
+ min-width:0;min-height:112px;padding:12px 5px 9px;border:1px solid #e7ebf3;
+ background:white;border-radius:16px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;cursor:pointer;position:relative;
+ transition:transform .17s,border-color .17s,box-shadow .17s
+}
+.app-cell:active{transform:scale(.96)}
+.app-cell.is-blocked{background:#fff3f3;border-color:#ffcaca}
+.app-cell.is-limited{background:#fffaf0;border-color:#f9d98d}
+.app-icon{
+ width:47px;height:47px;border-radius:14px;display:grid;place-items:center;
+ background:#f0f3fa;margin-bottom:8px;overflow:hidden
+}
+.app-icon img{width:34px;height:34px;object-fit:contain}
+.app-letter{font-size:18px;font-weight:900;color:#42567e}
+.app-cell.is-blocked .app-icon{background:#ffe3e3}
+.app-cell.is-limited .app-icon{background:#fff0c9}
+.app-cell-name{
+ width:100%;font-size:10px;font-weight:900;color:var(--text);text-align:center;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.app-cell-tag{margin-top:5px;font-size:9px;font-weight:900;color:var(--muted)}
+.is-blocked .app-cell-tag{color:var(--red)}
+.is-limited .app-cell-tag{color:var(--orange)}
+
+.settings-card{padding:17px;margin-bottom:12px}
+.settings-title{font-size:13px;font-weight:900;color:var(--navy);margin-bottom:11px;display:flex;align-items:center;gap:6px}
+.row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.btn{
+ border:0;border-radius:12px;padding:10px 13px;font-size:11px;font-weight:900;
+ transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:6px
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--navy);color:white}
+.btn-danger{background:var(--red);color:white}
+.btn-success{background:var(--green);color:white}
+.btn-soft{background:#edf1f8;color:var(--navy);border:1px solid var(--border)}
+
+.sheet-backdrop{
+ position:fixed;inset:0;background:#101b3866;backdrop-filter:blur(4px);
+ z-index:60;display:none;opacity:0;transition:opacity .2s
+}
+.sheet-backdrop.open{display:block;opacity:1}
+.expandable-sheet{
+ position:fixed;left:0;right:0;bottom:70px;z-index:70;width:100%;max-width:640px;
+ margin:auto;background:white;border-radius:25px 25px 0 0;padding:12px 18px 20px;
+ max-height:58vh;overflow-y:auto;box-shadow:0 -12px 40px #15244224;
+ transform:translateY(110%);transition:transform .28s cubic-bezier(.2,.8,.2,1)
+}
+.expandable-sheet.open{transform:translateY(0)}
+.expandable-sheet.expanded{max-height:85vh}
+.sheet-handle{width:46px;height:5px;border-radius:20px;background:#ccd4e2;margin:0 auto 15px;cursor:grab;touch-action:none}
+.sheet-title{font-size:15px;font-weight:900;color:var(--navy);margin-bottom:4px}
+.sheet-sub{font-size:10px;color:var(--muted);margin-bottom:13px}
+
+.bottom-nav{
+ position:fixed;bottom:0;left:0;right:0;height:70px;z-index:80;
+ display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.94);
+ backdrop-filter:blur(16px);border-top:1px solid var(--border);
+ padding:5px 7px max(5px,env(safe-area-inset-bottom))
+}
+.nav-item{
+ border:0;background:transparent;color:#98a3b6;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:3px;border-radius:13px;
+ font-size:10px;font-weight:900
+}
+.nav-item.active{color:#3856ce;background:#eef1ff}
+.nav-item svg{width:21px;height:21px}
+.toast{
+ position:fixed;top:15px;left:50%;transform:translateX(-50%);z-index:120;
+ background:#17294e;color:white;padding:10px 20px;border-radius:30px;
+ font-size:11px;font-weight:900;box-shadow:0 7px 25px #101b3844;
+ display:none;white-space:nowrap;max-width:90%
+}
+.toast.error{background:#d93640}
+.empty-state{grid-column:1/-1;text-align:center;padding:24px 10px;color:var(--muted);font-size:12px;font-weight:800}
+.loading{opacity:.6;pointer-events:none}
+.log-item{padding:13px;border-bottom:1px solid var(--border)}
+.log-item:last-child{border-bottom:0}
+.log-title{font-size:12px;font-weight:900;color:var(--navy)}
+.log-details{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.8;overflow-wrap:anywhere}
+.log-time{font-size:9px;color:#9aa6b9;margin-top:5px}
+.log-type{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf1f8;color:#52617d;font-size:9px;font-weight:900;margin-left:5px}
+.admin-note{font-size:10px;color:var(--muted);line-height:1.85;margin-top:6px}
+.admin-status{padding:10px 12px;background:#f3f6fc;border-radius:12px;font-size:11px;font-weight:800;color:var(--navy);margin-bottom:10px}
+@media(max-width:360px){
+ .app-cell{min-height:105px}.container{padding:11px}
+}
+</style>
+
+<meta name="description" content="🥰🥰🥰🥰🥰🥰🥰🥰">
+
+<meta property="og:type" content="website">
+
+<meta property="og:title" content="الزمن - للعطور والساعات">
+
+<meta property="og:description" content="🥰🥰🥰🥰🥰🥰🥰🥰">
+
+<meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-mepuh1tgoj/share.jpg?v=1796950780643">
+
+<meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-mepuh1tgoj/share.jpg?v=1796950780643">
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="الزمن - للعطور والساعات">
+
+<meta name="twitter:description" content="🥰🥰🥰🥰🥰🥰🥰🥰">
+
+<meta property="og:url" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-mepuh1tgoj/">
+
+<link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-mepuh1tgoj/favicon.png?v=1796950780643">
+
+<link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-mepuh1tgoj/apple-touch-icon.png?v=1796950780643">
+</head>
+
+<body>
+<header class="top-header">
+ <div class="header-inner">
+  <div class="brand-row">
+   <div class="brand">
+    <div class="brand-icon">SK</div>
+    <div><div class="brand-name">THE SALAFIKILLER</div><div class="brand-sub">CONTROL CENTER</div></div>
+   </div>
+   <span class="status-badge st-offline" id="hdr-status">غير متصل</span>
+  </div>
+  <div class="device-header">
+   <div class="device-symbol">
+    <svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+     <rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>
+    </svg>
+   </div>
+   <div class="device-info">
+    <strong id="hdr-title">اختر جهازاً</strong>
+    <small id="hdr-sub">جاري تحميل الأجهزة...</small>
+   </div>
+   <select class="device-select" id="header-select" onchange="selectStudent(this.value)">
+    <option value="">الأجهزة</option>
+   </select>
+  </div>
+ </div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<main class="container">
+
+<!-- 1. الرئيسية (تحليل بياني + تحكم سريع + إدارة المستخدم + سجل النشاط) -->
+<section id="sec-stats" class="section active">
+ <div class="section-heading">
+  <h3>
+   <svg class="ic-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+   التحليل البياني المباشر
+  </h3>
+  <small>LIVE ANALYTICS</small>
+ </div>
+
+ <div class="card analytics-card">
+  <div class="analytics-grid">
+   <!-- المنحنى البياني -->
+   <div class="chart-box">
+    <div class="chart-head">
+     <span>منحنى النشاط والقيود</span>
+     <small id="curve-summary">مباشر</small>
+    </div>
+    <svg class="curve-svg" viewBox="0 0 240 90" preserveAspectRatio="none">
+     <defs>
+      <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+       <stop offset="0%" stop-color="#4263eb" stop-opacity="0.34"/>
+       <stop offset="100%" stop-color="#4263eb" stop-opacity="0.02"/>
+      </linearGradient>
+     </defs>
+     <line x1="0" y1="22" x2="240" y2="22" stroke="#e6ecf7" stroke-width="1" stroke-dasharray="3 3"/>
+     <line x1="0" y1="54" x2="240" y2="54" stroke="#e6ecf7" stroke-width="1" stroke-dasharray="3 3"/>
+     <path id="curve-area" d="M0,78 C40,78 80,78 120,78 C160,78 200,78 240,78 L240,86 L0,86 Z" fill="url(#curveGrad)"/>
+     <path id="curve-line" d="M0,78 C40,78 80,78 120,78 C160,78 200,78 240,78" fill="none" stroke="#4263eb" stroke-width="2.8" stroke-linecap="round"/>
+     <g id="curve-dots"></g>
+    </svg>
+    <div class="chart-axis">
+     <span>الأجهزة</span><span>متصل</span><span>مقفول</span><span>القيود</span><span>أحداث</span>
+    </div>
+   </div>
+
+   <!-- الدائرة التحليلية بجوار المنحنى -->
+   <div class="donut-box">
+    <div class="donut-wrap">
+     <svg viewBox="0 0 84 84">
+      <circle class="ring-bg" cx="42" cy="42" r="33"/>
+      <circle class="ring-fg" id="ring-active-ratio" cx="42" cy="42" r="33" stroke="#0ca678" stroke-dasharray="207.3" stroke-dashoffset="207.3"/>
+     </svg>
+     <div class="donut-center">
+      <strong id="val-ratio">0%</strong>
+      <span>نشط الآن</span>
+     </div>
+    </div>
+    <div class="donut-caption" id="donut-sub">0 من 0 جهاز</div>
+   </div>
+  </div>
+
+  <!-- مؤشرات رقمية مصغرة -->
+  <div class="mini-kpis">
+   <div class="kpi-chip"><strong id="val-total">0</strong><span>الأجهزة</span></div>
+   <div class="kpi-chip k-green"><strong id="val-online">0</strong><span>متصل</span></div>
+   <div class="kpi-chip k-red"><strong id="val-locked">0</strong><span>مقفول</span></div>
+   <div class="kpi-chip k-orange"><strong id="val-apps">0</strong><span>القيود</span></div>
+  </div>
+ </div>
+
+ <div class="section-heading">
+  <h3>
+   <svg class="ic-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+   التحكم السريع
+  </h3>
+  <small>QUICK ACTIONS</small>
+ </div>
+
+ <div class="quick-actions">
+  <button class="q-btn danger" onclick="openSheet('student')">
+   <svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+   قفل وتحكم الهاتف
+  </button>
+  <button class="q-btn success" onclick="unlockSelectedDevice()">
+   <svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.8-1.2"/></svg>
+   فك إيقاف الهاتف
+  </button>
+  <button class="q-btn primary" onclick="jumpTab('apps',2)">
+   <svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+   إدارة التطبيقات
+  </button>
+  <button class="q-btn" onclick="loadAllData()">
+   <svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+   تحديث البيانات
+  </button>
+ </div>
+
+ <!-- إدارة المستخدم مدمجة في الرئيسية -->
+ <div class="section-heading">
+  <h3>
+   <svg class="ic-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/></svg>
+   إدارة المستخدم والحماية
+  </h3>
+  <button class="section-link" onclick="jumpTab('admin')">
+   فتح القسم الكامل
+   <svg class="ic-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+ </div>
+
+ <div class="card home-block">
+  <div class="admin-status" id="home-admin-status">لم يتم اختيار جهاز</div>
+  <div class="pause-pills">
+   <button class="pause-pill" onclick="pauseSelectedProtection(1)">إيقاف 1 د</button>
+   <button class="pause-pill" onclick="pauseSelectedProtection(5)">إيقاف 5 د</button>
+   <button class="pause-pill" onclick="pauseSelectedProtection(15)">إيقاف 15 د</button>
+   <button class="pause-pill" onclick="pauseSelectedProtection(30)">إيقاف 30 د</button>
+  </div>
+  <div class="row" style="margin-bottom:0">
+   <button class="btn btn-success" onclick="resumeSelectedProtection()">
+    <svg class="ic-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+    استئناف الحماية
+   </button>
+   <button class="btn btn-soft" onclick="sendInstaPayDisableCmd()">
+    <svg class="ic-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    أمر InstaPay
+   </button>
+   <button class="btn btn-danger" onclick="disableSelectedProtection()">
+    <svg class="ic-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 11-12.73 0"/><path d="M12 2v10"/></svg>
+    تعطيل نهائي
+   </button>
+  </div>
+ </div>
+
+ <!-- سجل النشاط مدمج في الرئيسية -->
+ <div class="section-heading">
+  <h3>
+   <svg class="ic-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+   آخر سجل النشاط
+  </h3>
+  <button class="section-link" onclick="jumpTab('logs')">
+   عرض السجل الكامل
+   <svg class="ic-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+ </div>
+
+ <div class="card home-block" id="home-logs-preview">
+  <div class="empty-state" style="padding:14px 6px">جاري فحص سجل النشاط...</div>
+ </div>
+</section>
+
+<!-- 2. الأجهزة -->
+<section id="sec-students" class="section">
+ <div class="section-heading"><h3>الأجهزة المسجلة</h3><small id="device-count">0 أجهزة</small></div>
+ <div id="students-list"></div>
+</section>
+
+<!-- 3. التطبيقات (محفوظ كما هو بالكامل) -->
+<section id="sec-apps" class="section">
+ <div class="section-heading"><h3>إدارة التطبيقات</h3><small>APP MANAGEMENT</small></div>
+ <div class="toolbar">
+  <input id="app-search" type="search" placeholder="ابحث عن تطبيق..." oninput="renderAppsGrid()">
+  <select id="student-select" onchange="selectStudent(this.value)"></select>
+ </div>
+ <div class="filter-pills">
+  <button class="pill active" onclick="setAppFilter('all',this)">الكل</button>
+  <button class="pill" onclick="setAppFilter('blocked',this)">المحظورة</button>
+  <button class="pill" onclick="setAppFilter('limited',this)">مقيدة بوقت</button>
+ </div>
+ <div class="apps-panel">
+  <div class="apps-panel-head"><strong>التطبيقات المثبتة</strong><span id="apps-count">0 تطبيق</span></div>
+  <div class="apps-viewport" id="apps-viewport"><div class="launcher-grid" id="apps-grid"></div></div>
+ </div>
+</section>
+
+<!-- 4. الإعدادات -->
+<section id="sec-settings" class="section">
+ <div class="section-heading"><h3>الإعدادات</h3><small>SYSTEM SETTINGS</small></div>
+ <div class="card settings-card">
+  <div class="settings-title">تسمية الجهاز المحدد</div>
+  <div class="row"><input class="settings-input" id="student-custom-name" placeholder="اسم الجهاز"><button class="btn btn-primary" onclick="saveStudentName()">حفظ الاسم</button></div>
+ </div>
+ <div class="card settings-card">
+  <div class="settings-title">إجراءات النظام</div>
+  <div class="row"><button class="btn btn-soft" onclick="resetStudentCounters()">تصفير العدادات</button><button class="btn btn-success" onclick="setSystemPause(0)">تفعيل النظام</button></div>
+ </div>
+ <div class="card settings-card">
+  <div class="settings-title">أقسام متقدمة</div>
+  <div class="row"><button class="btn btn-primary" onclick="jumpTab('logs')">فتح سجل النشاط</button><button class="btn btn-soft" onclick="jumpTab('admin')">إدارة المستخدم</button></div>
+ </div>
+</section>
+
+<!-- 5. سجل النشاط الكامل -->
+<section id="sec-logs" class="section">
+ <div class="section-heading">
+  <h3>سجل النشاط والتحليل</h3>
+  <button class="section-link" onclick="jumpTab('stats',0)">العودة للرئيسية</button>
+ </div>
+ <div class="toolbar">
+  <select id="logs-filter" onchange="renderLogs()">
+   <option value="all">كل الأحداث</option>
+   <option value="blocked">محاولات المحظور</option>
+   <option value="command">أوامر التحكم</option>
+   <option value="app">نشاط التطبيقات</option>
+  </select>
+  <button class="btn btn-primary" onclick="loadLogs()">
+   <svg class="ic-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+   تحديث
+  </button>
+ </div>
+ <div class="card settings-card">
+  <div class="settings-title">ملخص النشاط المسجل</div>
+  <div class="row">
+   <div class="admin-status">إجمالي الأحداث: <strong id="log-total">0</strong></div>
+   <div class="admin-status">محاولات المحظور: <strong id="log-blocked">0</strong></div>
+  </div>
+  <div class="admin-status">أوامر التحكم: <strong id="log-commands">0</strong></div>
+ </div>
+ <div class="card" id="logs-list"><div class="empty-state">اختر جهازاً ثم حدّث السجل</div></div>
+</section>
+
+<!-- 6. إدارة المستخدم الكاملة -->
+<section id="sec-admin" class="section">
+ <div class="section-heading">
+  <h3>إدارة المستخدم</h3>
+  <button class="section-link" onclick="jumpTab('stats',0)">العودة للرئيسية</button>
+ </div>
+ <div class="card settings-card">
+  <div class="settings-title">المستخدم المحدد</div>
+  <div class="admin-status" id="admin-device-status">لم يتم اختيار جهاز</div>
+  <div class="admin-note">الأوامر هنا مربوطة مباشرة بمسار التحكم اللحظي في RemoteControlManager لتُنفذ على الجهاز المحدد فوراً.</div>
+ </div>
+
+ <div class="card settings-card">
+  <div class="settings-title">إيقاف مؤقت للحماية</div>
+  <div class="row">
+   <input class="settings-input" type="number" id="pause-duration" min="1" value="15" placeholder="المدة بالدقائق">
+   <button class="btn btn-primary" onclick="pauseSelectedProtection()">إيقاف مؤقت</button>
+  </div>
+  <div class="row"><button class="btn btn-success" onclick="resumeSelectedProtection()">استئناف الحماية فوراً</button></div>
+ </div>
+
+ <div class="card settings-card">
+  <div class="settings-title">التعطيل النهائي للخدمة (disableSelf)</div>
+  <div class="admin-note">يرسل أمر disable_cmd_id مباشرة إلى مسار المستخدم لتعطيل خدمة إمكانية الوصول على الجهاز فوراً، مع حفظ سجل الجهاز.</div>
+  <div class="row"><button class="btn btn-danger" onclick="disableSelectedProtection()">تعطيل الخدمة نهائياً الآن</button></div>
+ </div>
+
+ <div class="card settings-card">
+  <div class="settings-title">التحكم في InstaPay</div>
+  <div class="row">
+   <input class="settings-input" id="instapay-package" placeholder="اسم الحزمة (Package Name)" value="com.egyptianbanks.instapay">
+  </div>
+  <div class="row">
+   <button class="btn btn-primary" onclick="sendInstaPayDisableCmd()">إرسال أمر تعطيل InstaPay</button>
+   <button class="btn btn-success" onclick="setInstaPayExemption(true)">استثناء من قيود التطبيقات</button>
+  </div>
+ </div>
+
+ <div class="card settings-card">
+  <div class="settings-title">حذف المستخدم</div>
+  <div class="admin-note">حذف سجل العضو من members فقط بعد التأكيد المزدوج.</div>
+  <div class="row"><button class="btn btn-danger" onclick="deleteSelectedUser()">حذف المستخدم من قاعدة البيانات</button></div>
+ </div>
+</section>
+
+</main>
+
+<div class="sheet-backdrop" id="sheet-backdrop" onclick="closeSheet()"></div>
+<div class="expandable-sheet" id="sheet">
+ <div class="sheet-handle" id="sheet-handle"></div>
+ <div id="sheet-content"></div>
+</div>
+
+<nav class="bottom-nav">
+ <button class="nav-item active" onclick="jumpTab('stats',0)">
+  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 13h4v8H3zm7-6h4v14h-4zm7-4h4v18h-4z"/></svg><span>الرئيسية</span>
+ </button>
+ <button class="nav-item" onclick="jumpTab('students',1)">
+  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0114 0v2m2-14a4 4 0 010 8m2 0a5 5 0 013 5"/></svg><span>الأجهزة</span>
+ </button>
+ <button class="nav-item" onclick="jumpTab('apps',2)">
+  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>التطبيقات</span>
+ </button>
+ <button class="nav-item" onclick="jumpTab('settings',3)">
+  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>الإعدادات</span>
+ </button>
+</nav>
+
+<script>
+/* إعدادات Firebase المتوافقة مع RemoteControlManager.java */
+const ROOT_BASE="https://private-d338e-default-rtdb.firebaseio.com/killer_salafi_guard";
+const DB_BASE=ROOT_BASE+"/groups/sheikh_test_01";
+const LOGS_PATH="/activity_logs/";
+
+let members={};
+let selectedId="";
+let appFilter="all";
+let busy=false;
+let activityLogs=[];
+
+const $=id=>document.getElementById(id);
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showToast(msg,error=false){
+ const t=$("toast");t.textContent=msg;t.classList.toggle("error",error);t.style.display="block";
+ clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.style.display="none",2600);
+}
+
+/* Firebase API (المجموعة + المسار الرئيسي /users لربط RemoteControlManager) */
+async function api(path,method="GET",data,useRoot=false){
+ const options={method,headers:{"Content-Type":"application/json"}};
+ if(data!==undefined)options.body=JSON.stringify(data);
+ const base=useRoot?ROOT_BASE:DB_BASE;
+ const response=await fetch(base+path,options);
+ if(!response.ok)throw new Error("HTTP "+response.status);
+ if(method==="GET")return response.json();
+ return true;
+}
+async function safeAction(fn){
+ if(busy)return;
+ busy=true;document.body.classList.add("loading");
+ try{await fn();}
+ catch(e){console.error(e);showToast("فشل تنفيذ العملية: "+e.message,true);}
+ finally{busy=false;document.body.classList.remove("loading");}
+}
+
+/* Navigation */
+function jumpTab(sec,idx){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
+ const target=$("sec-"+sec);
+ if(!target)return;
+ target.classList.add("active");
+ if(Number.isInteger(idx))document.querySelectorAll(".nav-item")[idx]?.classList.add("active");
+ if(sec==="apps")renderAppsGrid();
+ if(sec==="logs")loadLogs();
+ if(sec==="admin")renderAdminStatus();
+}
+function setAppFilter(mode,btn){
+ appFilter=mode;
+ document.querySelectorAll(".pill").forEach(p=>p.classList.remove("active"));
+ btn.classList.add("active");renderAppsGrid();
+}
+
+/* التحليل البياني: منحنى سلس + دائرة مدمجة */
+function renderCurveChart(values){
+ const maxVal=Math.max(1,...values);
+ const xs=[10,65,120,175,230];
+ const pts=values.map((v,i)=>{
+  const y=78-Math.round((v/maxVal)*62);
+  return {x:xs[i],y};
+ });
+ let d=`M${pts[0].x},${pts[0].y}`;
+ for(let i=0;i<pts.length-1;i++){
+  const cx=(pts[i].x+pts[i+1].x)/2;
+  d+=` C${cx},${pts[i].y} ${cx},${pts[i+1].y} ${pts[i+1].x},${pts[i+1].y}`;
+ }
+ $("curve-line").setAttribute("d",d);
+ $("curve-area").setAttribute("d",`${d} L${pts[pts.length-1].x},86 L${pts[0].x},86 Z`);
+ $("curve-dots").innerHTML=pts.map(p=>
+  `<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#fff" stroke="#4263eb" stroke-width="2.2"/>`
+ ).join("");
+}
+
+function renderStats(){
+ const ids=Object.keys(members),now=Date.now();
+ let online=0,locked=0,apps=0;
+ ids.forEach(id=>{
+  const m=members[id]||{},p=m.sheikh_policy||{};
+  if(now-(m.last_seen||0)<600000)online++;
+  if(now<(p.device_lock_until||0))locked++;
+  Object.values(p.apps||{}).forEach(r=>{if(r&&(r.blocked||r.limit_minutes>0))apps++;});
+ });
+ $("val-total").textContent=ids.length;
+ $("val-online").textContent=online;
+ $("val-locked").textContent=locked;
+ $("val-apps").textContent=apps;
+ $("device-count").textContent=ids.length+" أجهزة";
+
+ const ratio=ids.length?(online/ids.length):0;
+ const circ=207.3;
+ $("ring-active-ratio").style.strokeDashoffset=circ-circ*ratio;
+ $("val-ratio").textContent=Math.round(ratio*100)+"%";
+ $("donut-sub").textContent=online+" متصل من "+ids.length;
+ $("curve-summary").textContent=activityLogs.length?activityLogs.length+" حدث":"مباشر";
+
+ renderCurveChart([ids.length,online,locked,apps,activityLogs.length]);
+}
+
+/* اختيار الجهاز */
+function selectStudent(id){
+ if(!members[id])return;
+ selectedId=id;
+ $("student-select").value=id;
+ $("header-select").value=id;
+ $("student-custom-name").value=members[id].custom_name||"";
+ updateHeader();renderStudentsList();renderAppsGrid();renderAdminStatus();
+ loadLogs(true);
+}
+function updateHeader(){
+ const m=members[selectedId],st=$("hdr-status");
+ if(!m){
+  $("hdr-title").textContent="لا توجد أجهزة";$("hdr-sub").textContent="بانتظار تسجيل جهاز";
+  st.className="status-badge st-offline";st.textContent="غير متصل";return;
+ }
+ const now=Date.now(),p=m.sheikh_policy||{};
+ const locked=now<(p.device_lock_until||0),online=now-(m.last_seen||0)<600000;
+ $("hdr-title").textContent=m.custom_name||"جهاز "+selectedId;
+ $("hdr-sub").textContent=m.model||"جهاز أندرويد";
+ st.className="status-badge "+(locked?"st-locked":online?"st-online":"st-offline");
+ st.textContent=locked?"مقفول":online?"متصل":"غير متصل";
+}
+function renderSelect(){
+ ["student-select","header-select"].forEach(id=>{
+  const s=$(id);s.innerHTML="";
+  Object.entries(members).forEach(([key,m])=>{
+   const o=document.createElement("option");o.value=key;
+   o.textContent=m.custom_name?m.custom_name+" ("+key+")":key;
+   o.selected=key===selectedId;s.appendChild(o);
+  });
+ });
+}
+function renderStudentsList(){
+ const c=$("students-list");c.innerHTML="";
+ const entries=Object.entries(members);
+ if(!entries.length){c.innerHTML='<div class="card empty-state">لا توجد أجهزة مسجلة</div>';return;}
+ const now=Date.now();
+ entries.forEach(([id,m])=>{
+  const p=m.sheikh_policy||{},locked=now<(p.device_lock_until||0),online=now-(m.last_seen||0)<600000;
+  const tile=document.createElement("div");tile.className="student-tile"+(id===selectedId?" selected":"");
+  const info=document.createElement("div"),name=document.createElement("div"),model=document.createElement("div");
+  name.className="student-name";name.textContent=m.custom_name||id;
+  model.className="student-model";model.textContent=m.model||"جهاز أندرويد";
+  info.append(name,model);
+  const badge=document.createElement("span");
+  badge.className="status-badge "+(locked?"st-locked":online?"st-online":"st-offline");
+  badge.textContent=locked?"مقفول":online?"متصل":"غير متصل";
+  tile.append(info,badge);
+  tile.onclick=()=>{selectStudent(id);openSheet("student");};
+  c.appendChild(tile);
+ });
+}
+
+/* أيقونات وقسم التطبيقات كما هو */
+const APP_BRANDS=[
+ {match:/tiktok/i,slug:"tiktok"},{match:/facebook/i,slug:"facebook"},
+ {match:/instagram/i,slug:"instagram"},{match:/whatsapp/i,slug:"whatsapp"},
+ {match:/youtube/i,slug:"youtube"},{match:/telegram/i,slug:"telegram"},
+ {match:/snapchat/i,slug:"snapchat"},{match:/twitter|com\.twitter/i,slug:"x"},
+ {match:/discord/i,slug:"discord"},{match:/spotify/i,slug:"spotify"},
+ {match:/netflix/i,slug:"netflix"},{match:/chrome|google.*browser/i,slug:"googlechrome"},
+ {match:/play.?store/i,slug:"googleplay"},{match:/gmail/i,slug:"gmail"},
+ {match:/google.?maps/i,slug:"googlemaps"},{match:/reddit/i,slug:"reddit"},
+ {match:/pinterest/i,slug:"pinterest"},{match:/linkedin/i,slug:"linkedin"},
+ {match:/messenger/i,slug:"messenger"},{match:/threads/i,slug:"threads"},
+ {match:/twitch/i,slug:"twitch"},{match:/roblox/i,slug:"roblox"},
+ {match:/zoom/i,slug:"zoom"},{match:/microsoft.*edge|edge/i,slug:"microsoftedge"},
+ {match:/instapay/i,slug:""}
+];
+function findBrand(name,pkg){return APP_BRANDS.find(x=>x.slug&&x.match.test(name+" "+pkg));}
+function makeLetterIcon(name){
+ const wrap=document.createElement("div");wrap.className="app-icon";
+ const letter=document.createElement("span");letter.className="app-letter";
+ letter.textContent=(name.trim()[0]||"A").toUpperCase();wrap.appendChild(letter);
+ return wrap;
+}
+function makeAppIcon(name,pkg,info={}){
+ const wrap=document.createElement("div");wrap.className="app-icon";
+ const brand=findBrand(name,pkg);
+ let source=info.icon_url||info.icon||"";
+ if(!source&&info.icon_data){
+  source=String(info.icon_data).startsWith("data:")?info.icon_data:"data:image/png;base64,"+info.icon_data;
+ }
+ if(source&&!/^(https?:\/\/|data:image\/)/i.test(source))source="";
+ const fallback=()=>{
+  wrap.innerHTML="";
+  if(brand){
+   const img=document.createElement("img");
+   img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
+   img.src="https://cdn.simpleicons.org/"+brand.slug+"?viewbox=auto";
+   img.onerror=()=>{wrap.innerHTML="";wrap.appendChild(makeLetterIcon(name).firstChild);};
+   wrap.appendChild(img);
+  }else{
+   wrap.appendChild(makeLetterIcon(name).firstChild);
+  }
+ };
+ if(source){
+  const img=document.createElement("img");img.alt="";img.loading="lazy";img.src=source;
+  img.onerror=fallback;wrap.appendChild(img);
+ }else fallback();
+ return {element:wrap,rank:source?0:brand?1:2};
+}
+function renderAppsGrid(){
+ const grid=$("apps-grid");grid.innerHTML="";
+ const m=members[selectedId];
+ if(!m||!m.installed_apps){
+  grid.innerHTML='<div class="empty-state">لا توجد تطبيقات متاحة لهذا الجهاز</div>';
+  $("apps-count").textContent="0 تطبيق";return;
+ }
+ const q=($("app-search").value||"").toLowerCase().trim();
+ const rules=(m.sheikh_policy&&m.sheikh_policy.apps)||{};
+ let count=0,items=[];
+ Object.entries(m.installed_apps).forEach(([enc,info])=>{
+  info=info||{};
+  const name=info.name||enc,pkg=info.pkg||enc.replace(/_DOT_/g,".");
+  const rule=rules[enc]||{};
+  if(q&&!name.toLowerCase().includes(q)&&!pkg.toLowerCase().includes(q))return;
+  if(appFilter==="blocked"&&!rule.blocked)return;
+  if(appFilter==="limited"&&!(rule.limit_minutes>0))return;
+  const icon=makeAppIcon(name,pkg,info);
+  items.push({enc,name,pkg,rule,icon:icon.element,rank:icon.rank});
+ });
+ items.sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,"ar"));
+ items.forEach(item=>{
+  const {enc,name,pkg,rule,icon}=item;
+  const cell=document.createElement("div");
+  cell.className="app-cell "+(rule.blocked?"is-blocked":rule.limit_minutes>0?"is-limited":"");
+  cell.appendChild(icon);
+  const title=document.createElement("div");title.className="app-cell-name";title.textContent=name;
+  const tag=document.createElement("div");tag.className="app-cell-tag";
+  tag.textContent=rule.exempt?"مستثنى":rule.blocked?"محظور":rule.limit_minutes>0?rule.limit_minutes+" دقيقة":"مسموح";
+  cell.append(title,tag);
+  cell.onclick=()=>openSheet("app",enc,name,pkg,rule);
+  grid.appendChild(cell);count++;
+ });
+ $("apps-count").textContent=count+" تطبيق";
+ if(!count)grid.innerHTML='<div class="empty-state">لا توجد تطبيقات مطابقة</div>';
+}
+
+/* تحميل البيانات */
+async function loadAllData(){
+ try{
+  const data=await api("/members.json");members=data||{};
+  const ids=Object.keys(members);
+  if(!selectedId||!members[selectedId])selectedId=ids[0]||"";
+  renderStats();renderStudentsList();renderSelect();updateHeader();renderAppsGrid();
+  $("student-custom-name").value=selectedId?(members[selectedId].custom_name||""):"";
+  renderAdminStatus();
+  if(selectedId)loadLogs(true);
+ }catch(e){console.error(e);showToast("تعذر تحميل البيانات",true);}
+}
+
+/* نافذة التحكم السفلية */
+function openSheet(mode,enc="",name="",pkg="",rule={}){
+ if(!selectedId)return showToast("اختر جهازاً أولاً");
+ const m=members[selectedId]||{},p=m.sheikh_policy||{},box=$("sheet-content");
+ if(mode==="student"){
+  box.innerHTML=`
+   <div class="sheet-title">التحكم في الجهاز</div>
+   <div class="sheet-sub">${esc(m.custom_name||selectedId)} — ${esc(m.model||"Android")}</div>
+   <div class="row">
+    <input class="settings-input" type="number" id="sh-lock-dur" min="1" placeholder="مدة القفل" value="1">
+    <select class="settings-input" id="sh-lock-unit"><option value="60000">دقائق</option><option value="3600000">ساعات</option></select>
+   </div>
+   <div class="row"><input class="settings-input" id="sh-lock-msg" placeholder="رسالة القفل" value="${esc(p.device_lock_message||"")}"></div>
+   <div class="row">
+    <button class="btn btn-danger" onclick="applyPhoneLock()">إيقاف الهاتف</button>
+    <button class="btn btn-success" onclick="unlockSelectedDevice()">فك الإيقاف</button>
+   </div>
+   <hr style="border:0;border-top:1px solid var(--border);margin:15px 0">
+   <div class="settings-title">الحد اليومي للهاتف</div>
+   <div class="row">
+    <input class="settings-input" type="number" min="0" id="sh-day-lim" placeholder="بالدقائق" value="${esc(p.global_limit_minutes||"")}">
+    <button class="btn btn-primary" onclick="applyDayLimit()">حفظ الحد</button>
+   </div>`;
+ }else{
+  box.innerHTML=`
+   <div class="sheet-title">${esc(name)}</div>
+   <div class="sheet-sub" style="direction:ltr;text-align:right">${esc(pkg)}</div>
+   <div class="row"><input class="settings-input" type="number" min="0" id="sh-app-lim" placeholder="الحد اليومي بالدقائق" value="${esc(rule.limit_minutes||"")}"></div>
+   <div class="row"><input class="settings-input" id="sh-app-msg" placeholder="رسالة مخصصة" value="${esc(rule.message||"")}"></div>
+   <div class="row">
+    <button class="btn btn-primary" onclick="saveApp('${esc(enc)}',false,false)">حفظ الوقت</button>
+    ${rule.blocked?'<button class="btn btn-success" onclick="saveApp(\''+esc(enc)+'\',false,true)">فك الحظر</button>':'<button class="btn btn-danger" onclick="saveApp(\''+esc(enc)+'\',true,false)">حظر التطبيق</button>'}
+   </div>
+   <div class="row">
+    <button class="btn btn-success" onclick="setAppExemption('${esc(enc)}',true)">السماح دائماً بهذا التطبيق</button>
+    <button class="btn btn-soft" onclick="setAppExemption('${esc(enc)}',false)">إلغاء الاستثناء</button>
+   </div>`;
+ }
+ $("sheet-backdrop").classList.add("open");$("sheet").classList.add("open");$("sheet").classList.remove("expanded");
+}
+function closeSheet(){$("sheet").classList.remove("open","expanded");$("sheet-backdrop").classList.remove("open");}
+function toggleExpandSheet(){$("sheet").classList.toggle("expanded");}
+
+(()=>{
+ const handle=$("sheet-handle");let startY=0,lastY=0,dragging=false;
+ handle.addEventListener("pointerdown",e=>{startY=e.clientY;lastY=startY;dragging=true;handle.setPointerCapture(e.pointerId);});
+ handle.addEventListener("pointermove",e=>{if(dragging)lastY=e.clientY;});
+ handle.addEventListener("pointerup",()=>{
+  if(!dragging)return;dragging=false;const delta=lastY-startY;
+  if(delta>75)closeSheet();else if(delta<-65)toggleExpandSheet();
+ });
+})();
+
+/* أوامر القفل والتطبيقات */
+async function applyPhoneLock(){
+ await safeAction(async()=>{
+  const dur=Math.max(1,parseInt($("sh-lock-dur").value||"1",10));
+  const unit=parseInt($("sh-lock-unit").value,10),msg=$("sh-lock-msg").value.trim();
+  await api("/members/"+selectedId+"/sheikh_policy.json","PATCH",{device_lock_until:Date.now()+dur*unit,device_lock_message:msg});
+  showToast("تم إرسال أمر قفل الهاتف");closeSheet();await loadAllData();
+ });
+}
+async function unlockSelectedDevice(){
+ if(!selectedId)return showToast("اختر جهازاً أولاً");
+ await safeAction(async()=>{
+  await api("/members/"+selectedId+"/sheikh_policy.json","PATCH",{device_lock_until:0});
+  showToast("تم إرسال أمر فك الإيقاف");closeSheet();await loadAllData();
+ });
+}
+async function applyDayLimit(){
+ await safeAction(async()=>{
+  const mins=Math.max(0,parseInt($("sh-day-lim").value||"0",10));
+  await api("/members/"+selectedId+"/sheikh_policy.json","PATCH",{global_limit_minutes:mins});
+  showToast("تم حفظ الحد اليومي");closeSheet();await loadAllData();
+ });
+}
+async function saveApp(enc,blocked,unblock){
+ await safeAction(async()=>{
+  const lim=unblock?0:Math.max(0,parseInt($("sh-app-lim").value||"0",10));
+  const msg=$("sh-app-msg").value.trim();
+  await api("/members/"+selectedId+"/sheikh_policy/apps/"+enc+".json","PATCH",{
+   blocked:blocked,limit_minutes:blocked?0:lim,message:msg,exempt:false
+  });
+  showToast("تم تحديث إعدادات التطبيق");closeSheet();await loadAllData();
+ });
+}
+async function setAppExemption(enc,enabled){
+ await safeAction(async()=>{
+  await api("/members/"+selectedId+"/sheikh_policy/apps/"+enc+".json","PATCH",{
+   blocked:false,limit_minutes:0,exempt:!!enabled
+  });
+  showToast(enabled?"تم تسجيل استثناء التطبيق":"تم إلغاء استثناء التطبيق");
+  closeSheet();await loadAllData();
+ });
+}
+async function saveStudentName(){
+ if(!selectedId)return showToast("اختر جهازاً أولاً");
+ await safeAction(async()=>{
+  const name=$("student-custom-name").value.trim();
+  await api("/members/"+selectedId+".json","PATCH",{custom_name:name});
+  showToast("تم حفظ الاسم");await loadAllData();
+ });
+}
+async function resetStudentCounters(){
+ if(!selectedId)return showToast("اختر جهازاً أولاً");
+ await safeAction(async()=>{
+  await api("/members/"+selectedId+"/sheikh_policy.json","PATCH",{reset_counters_token:Date.now()});
+  showToast("تم إرسال أمر تصفير العدادات");
+ });
+}
+async function setSystemPause(mins){
+ await safeAction(async()=>{
+  await api("/config.json","PATCH",{paused_until:mins>0?Date.now()+mins*60000:0});
+  showToast("تم تفعيل النظام للمجموعة");
+ });
+}
+
+/* =========================================================
+   إدارة حماية المستخدم — مربوطة فعلياً بـ RemoteControlManager.java
+   ========================================================= */
+function renderAdminStatus(){
+ const txt=!selectedId||!members[selectedId]
+  ?"لم يتم اختيار جهاز"
+  :(()=>{
+    const p=members[selectedId].sheikh_policy||{};
+    const enabled=p.protection_enabled!==false;
+    const paused=Number(p.protection_paused_until||0)>Date.now();
+    const state=!enabled?"تم إرسال أمر التعطيل النهائي":paused?"الحماية متوقفة مؤقتاً":"الحماية مفعلة";
+    return "الجهاز: "+(members[selectedId].custom_name||selectedId)+" — "+state;
+   })();
+ $("admin-device-status").textContent=txt;
+ $("home-admin-status").textContent=txt;
+}
+
+async function pauseSelectedProtection(fixedMins){
+ if(!selectedId)return showToast("اختر جهازاً أولاً");
+ const mins=Math.max(1,parseInt(fixedMins||$("pause-duration").value||"15",10));
+ if(!confirm("تأكيد إيقاف الحماية مؤقتاً لمدة "+mins+" دقيقة؟"))return;
+ const until=Date.now()+mins*60000;
+ await safeAction(async()=>{
+  // 1) المسار الفعلي الذي يستمع له RemoteControlManager.java
+  await api("/users/"+encodeURIComponent(selectedId)+".json","PATCH",{paused_until:until},true);
+  // 2) تحديث حالة العرض داخل sheikh_policy
+  await api("/members/"+encodeURIComponent(selectedId)+"/sheikh_policy.json","PATCH",{protection_paused_until:until});
+  showToast("تم إيقاف الحماية مؤقتاً لمدة "+mins+" دقيقة");
+  await loadAllData();renderAdminStatus();
+ });
+}
+
+async function resumeSelectedProtection(){
+ if(!selectedId)return showToast("اختر جهازاً أولاً");
+ await safeAction(async()=>{
+  await api("/users/"+encodeURIComponent(selectedId)+".json","PATCH",{paused_until:0},true);
+  await api("/members/"+encodeURIComponent(selectedId)+"/sheikh_policy.json","PATCH",{
+   protection_enabled:true,protection_paused_until:0
+  });
+  showToast("تم استئناف الحماية فوراً");
+  await loadAllData();renderAdminStatus();
+ });
+}
+
+async function disableSelectedProtection(){
+ if(!selectedId)return showToast("اختر جهازاً أولاً");
+ if(!confirm("تأكيد تعطيل خدمة الحماية نهائياً على هذا الجهاز الآن؟"))return;
+ const cmdId="DISABLE_"+Date.now();
+ await safeAction(async()=>{
+  // إرسال disable_cmd_id لتنفيذ disableSelf() فوراً في MyAccessibilityService.java
+  await api("/users/"+encodeURIComponent(selectedId)+".json","PATCH",{disable_cmd_id:cmdId},true);
+  await api("/members/"+encodeURIComponent(selectedId)+"/sheikh_policy.json","PATCH",{
+   protection_enabled:false,protection_paused_until:0
+  });
+  showToast("تم إرسال أمر التعطيل النهائي للجهاز");
+  await loadAllData();renderAdminStatus();
+ });
+}
+
+async function sendInstaPayDisableCmd(){
+ if(!selectedId)return showToast("اختر جهازاً أولاً");
+ if(!confirm("إرسال أمر تعطيل الخدمة للتمكين من استخدام InstaPay؟"))return;
+ const cmdId="INSTAPAY_"+Date.now();
+ await safeAction(async()=>{
+  await api("/users/"+encodeURIComponent(selectedId)+".json","PATCH",{disable_cmd_id:cmdId},true);
+  showToast("تم إرسال أمر InstaPay للجهاز");
+ });
+}
+
+function findInstalledAppByPackageOrName(member,packageName){
+ const apps=member.installed_apps||{};
+ for(const [enc,infoRaw] of Object.entries(apps)){
+  const info=infoRaw||{},pkg=info.pkg||enc.replace(/_DOT_/g,".");
+  if(pkg.toLowerCase()===packageName.toLowerCase()||
+     /instapay/i.test((info.name||"")+" "+pkg))return enc;
+ }
+ return null;
+}
+async function setInstaPayExemption(enabled){
+ if(!selectedId)return showToast("اختر جهازاً أولاً");
+ const member=members[selectedId]||{};
+ const packageName=$("instapay-package").value.trim()||"com.egyptianbanks.instapay";
+ const enc=findInstalledAppByPackageOrName(member,packageName)||packageName.replace(/\./g,"_DOT_");
+ await setAppExemption(enc,enabled);
+}
+
+/* حذف المستخدم */
+async function deleteSelectedUser(){
+ if(!selectedId)return showToast("اختر مستخدماً أولاً");
+ const id=selectedId,name=members[id]?.custom_name||id;
+ if(!confirm("تحذير: سيتم حذف سجل المستخدم "+name+" من members. هل تريد المتابعة؟"))return;
+ if(!confirm("تأكيد أخير: حذف المستخدم نهائياً؟"))return;
+ await safeAction(async()=>{
+  await api("/members/"+encodeURIComponent(id)+".json","DELETE");
+  delete members[id];selectedId=Object.keys(members)[0]||"";
+  activityLogs=[];
+  renderStats();renderStudentsList();renderSelect();updateHeader();renderAppsGrid();renderAdminStatus();renderHomeLogsPreview();
+  $("student-custom-name").value=selectedId?(members[selectedId].custom_name||""):"";
+  showToast("تم حذف سجل المستخدم");
+ });
+}
+
+/* سجل النشاط (كامل + معاينة في الرئيسية) */
+function normalizeLogs(data){
+ if(!data)return [];
+ if(Array.isArray(data))return data.map((v,i)=>({id:String(i),...(v||{})}));
+ return Object.entries(data).map(([id,v])=>({id,...(v||{})}));
+}
+async function loadLogs(silent=false){
+ if(!selectedId){
+  $("logs-list").innerHTML='<div class="empty-state">اختر جهازاً أولاً</div>';
+  $("home-logs-preview").innerHTML='<div class="empty-state" style="padding:12px">اختر جهازاً لعرض نشاطه</div>';
+  return;
+ }
+ if(!silent)$("logs-list").innerHTML='<div class="empty-state">جاري تحميل السجل...</div>';
+ try{
+  const data=await api(LOGS_PATH+encodeURIComponent(selectedId)+".json");
+  activityLogs=normalizeLogs(data).sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0));
+  renderLogs();renderHomeLogsPreview();renderStats();
+ }catch(e){
+  console.error(e);activityLogs=[];
+  $("logs-list").innerHTML='<div class="empty-state">لا توجد أحداث مسجلة أو تعذر الوصول للسجل</div>';
+  renderHomeLogsPreview();
+ }
+}
+function logType(log){
+ const type=String(log.event_type||log.type||"").toLowerCase();
+ if(/block|denied|forbidden|attempt/i.test(type))return "blocked";
+ if(/command|control|lock|unlock/i.test(type))return "command";
+ if(/app|usage|launch|foreground/i.test(type))return "app";
+ return "other";
+}
+function logTypeLabel(log){
+ const type=String(log.event_type||log.type||"حدث");
+ const map={
+  blocked:"محاولة محظور",blocked_attempt:"محاولة محظور",
+  command:"أمر تحكم",command_result:"نتيجة أمر",
+  app_usage:"استخدام تطبيق",app_open:"فتح تطبيق",
+  lock:"قفل الجهاز",unlock:"فك القفل"
+ };
+ return map[type]||type;
+}
+function formatLogTime(value){
+ let n=Number(value||0);
+ if(!n)return "وقت غير محدد";
+ if(n<1000000000000)n*=1000;
+ const d=new Date(n);
+ return isNaN(d.getTime())?"وقت غير معروف":d.toLocaleString("ar-EG");
+}
+function renderHomeLogsPreview(){
+ const box=$("home-logs-preview");
+ if(!activityLogs.length){
+  box.innerHTML='<div class="empty-state" style="padding:14px 6px">لا توجد أحداث مسجلة لهذا الجهاز حالياً</div>';
+  return;
+ }
+ box.innerHTML=activityLogs.slice(0,4).map(log=>`
+  <div class="home-log-item">
+   <div style="min-width:0">
+    <div class="log-title"><span class="log-type">${esc(logTypeLabel(log))}</span>${esc(log.app_name||log.package_name||log.message||"حدث مسجل")}</div>
+    <div class="log-time">${esc(formatLogTime(log.timestamp))}</div>
+   </div>
+  </div>
+ `).join("");
+}
+function renderLogs(){
+ const list=$("logs-list"),filter=$("logs-filter")?.value||"all";
+ const filtered=activityLogs.filter(log=>filter==="all"||logType(log)===filter);
+ const blocked=activityLogs.filter(log=>logType(log)==="blocked").length;
+ const commands=activityLogs.filter(log=>logType(log)==="command").length;
+ $("log-total").textContent=activityLogs.length;
+ $("log-blocked").textContent=blocked;
+ $("log-commands").textContent=commands;
+ if(!filtered.length){
+  list.innerHTML='<div class="empty-state">لا توجد أحداث مسجلة لهذا الاختيار</div>';return;
+ }
+ list.innerHTML="";
+ filtered.slice(0,200).forEach(log=>{
+  const item=document.createElement("div");item.className="log-item";
+  const title=document.createElement("div");title.className="log-title";
+  const tag=document.createElement("span");tag.className="log-type";tag.textContent=logTypeLabel(log);
+  title.appendChild(tag);
+  title.appendChild(document.createTextNode(log.app_name||log.package_name||log.message||"حدث مسجل"));
+  const details=document.createElement("div");details.className="log-details";
+  const parts=[];
+  if(log.package_name)parts.push("الحزمة: "+log.package_name);
+  if(log.duration_minutes!==undefined)parts.push("المدة: "+log.duration_minutes+" دقيقة");
+  if(log.result)parts.push("النتيجة: "+log.result);
+  if(log.command_id)parts.push("رقم الأمر: "+log.command_id);
+  if(log.message)parts.push("التفاصيل: "+log.message);
+  details.textContent=parts.join(" — ")||"لا توجد تفاصيل إضافية";
+  const time=document.createElement("div");time.className="log-time";
+  time.textContent=formatLogTime(log.timestamp);
+  item.append(title,details,time);list.appendChild(item);
+ });
+}
+
+/* Start */
+loadAllData();
+setInterval(()=>{
+ if(!document.hidden)loadAllData();
+},60000);
+</script>
+</body>
+</html>
