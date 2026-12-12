@@ -10,7 +10,7 @@
     <title>كابيتانوا _ لإدارة المبيعات</title>
     <meta name="theme-color" content="#0a192f">
     <meta name="mobile-web-app-capable" content="yes">
-    <link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/favicon.png?v=1796162692380">
+    <link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/favicon.png?v=1797096574210">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -19,7 +19,7 @@
     <meta name="description" content="🤗🤗🤗🤗🤗🤗🤗🤗🤗🤗">
     <meta property="og:type" content="website">
     <meta property="og:title" content="كابيتانوا _ لإدارة المبيعات">
-    <meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1796162692380">
+    <meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1797096574210">
     <meta name="twitter:card" content="summary_large_image">
 
     <style>
@@ -91,7 +91,6 @@
         .micro-item-name { flex: 1; min-width: 0; color: #f8fafc; font-size: 0.78rem; font-weight: 700; line-height: 1.35; word-break: break-word; overflow-wrap: break-word; }
         .micro-item-price { color: var(--orange); font-size: 0.74rem; font-weight: 900; flex-shrink: 0; padding-top: 1px; }
         .micro-item-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; font-size: 0.66rem; color: var(--slate); flex-wrap: wrap; gap: 4px; }
-        .micro-edit-btn { width: 26px; height: 26px; border-radius: 7px; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; cursor: pointer; flex-shrink: 0; }
 
         .in-cart-badge { background: var(--green); color: #fff; font-size: 0.68rem; font-weight: 900; padding: 1px 7px; border-radius: 8px; margin-right: 6px; display: inline-flex; align-items: center; gap: 4px; }
         .in-cart-minus { background: rgba(0,0,0,0.25); border: none; color: #fff; width: 16px; height: 16px; border-radius: 50%; font-size: 0.7rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
@@ -195,11 +194,11 @@
     </style>
 
     <meta property="og:description" content="🤗🤗🤗🤗🤗🤗🤗🤗🤗🤗">
-    <meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1796162692380">
+    <meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1797096574210">
     <meta name="twitter:title" content="كابيتانوا _ لإدارة المبيعات">
     <meta name="twitter:description" content="🤗🤗🤗🤗🤗🤗🤗🤗🤗🤗">
     <meta property="og:url" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/">
-    <link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/apple-touch-icon.png?v=1796162692380">
+    <link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/apple-touch-icon.png?v=1797096574210">
 </head>
 <body>
 
@@ -293,13 +292,16 @@
             <button onclick="createNewWarehouse()" style="background:#ff6b00; color:white; border:none; padding:0 14px; border-radius:12px; font-weight:bold; font-size:0.82rem; cursor:pointer;">+ مخزن</button>
         </div>
         <label style="color:#94a3b8; font-size:0.75rem; font-weight:bold; margin-bottom:6px; display:block;">اضغط على المخزن لتفعيله:</label>
-        <div id="warehouses-list" class="scroll-items" style="max-height: 200px;"></div>
+        <div id="warehouses-list" class="scroll-items" style="max-height: 180px;"></div>
         <div style="background: rgba(255,255,255,0.04); border: 1px solid #334155; border-radius: 14px; padding: 10px; margin-top: 6px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span id="wh-stock-title" style="color:#10b981; font-weight:bold; font-size:0.8rem;">جرد المخزن النشط</span>
-                <button onclick="closeWarehousesModal(); toggleModal();" style="background:#1e3a8a; color:white; border:none; padding:4px 10px; border-radius:8px; font-size:0.72rem; cursor:pointer;">+ إضافة</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+                <div class="search-wrapper" style="flex:1;">
+                    <input type="search" id="whStockSearchInput" inputmode="search" autocomplete="off" oninput="renderWarehouseStockPreview()" placeholder="ابحث في بضاعة المخزن..." style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; padding:6px 10px 6px 28px; border-radius:9px; font-size:0.75rem; outline:none;">
+                    <button type="button" id="clear-wh-search-btn" onclick="clearWhStockSearch()" style="position:absolute; left:6px; background:#334155; color:#cbd5e1; border:none; width:18px; height:18px; border-radius:50%; font-size:0.65rem; cursor:pointer; display:none; align-items:center; justify-content:center;">×</button>
+                </div>
+                <button onclick="closeWarehousesModal(); toggleModal();" style="background:#1e3a8a; color:white; border:none; padding:6px 10px; border-radius:8px; font-size:0.72rem; font-weight:bold; cursor:pointer; flex-shrink:0;">+ إضافة</button>
             </div>
-            <div id="wh-stock-preview" style="max-height: 140px; overflow-y: auto; font-size: 0.78rem; color: #cbd5e1;"></div>
+            <div id="wh-stock-preview" style="max-height: 150px; overflow-y: auto; font-size: 0.78rem; color: #cbd5e1;"></div>
         </div>
         <button onclick="openChangePasswordModal()" style="background:#1e3a8a; color:white; margin-top:10px; width:100%; border:none; padding:10px; border-radius:14px; font-weight:bold; font-size:0.85rem; cursor:pointer;">
             <i class="fas fa-key" style="color:#ff6b00; margin-left:6px;"></i> إعادة تعيين كلمة السر
@@ -493,6 +495,7 @@
         { name: 'وردي', hex: '#ec4899' }, { name: 'بني', hex: '#92400e' }, { name: 'رمادي', hex: '#6b7280' },
         { name: 'أسود', hex: '#1f2937' }
     ];
+    const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
     const getContrastColor = (hex) => {
         if (!hex || hex.length < 7) return '#fff';
@@ -538,9 +541,66 @@
         const inv = getActiveInventory();
         const sales = getActiveSales();
         const invVal = inv.reduce((acc, c) => acc + c.price * itemTotalQty(c), 0);
-        const salesVal = sales.reduce((acc, s) => acc + s.price, 0);
+        const salesVal = sales.reduce((acc, s) => acc + (parseFloat(s.price) || 0), 0);
         const invoicesCount = new Set(sales.map((s, i) => s.invoiceId || ('SINGLE_' + (s.id ?? i)))).size;
         return { activeWh, invVal, salesVal, invoicesCount, sales };
+    }
+
+    // تحليل الشهور (يدعم الأرقام العربية والإنجليزية)
+    function getMonthInfo(dateStr) {
+        if (!dateStr) return { key: 'unknown', label: 'غير محدد' };
+        const clean = String(dateStr)
+            .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+            .replace(/[^\d\/\-]/g, '');
+        const parts = clean.split(/[\/\-]/).map(Number);
+        if (parts.length === 3 && parts[1] >= 1 && parts[1] <= 12) {
+            const m = parts[1], y = parts[2];
+            return { key: `${y}-${String(m).padStart(2, '0')}`, label: `${AR_MONTHS[m - 1]} ${y}` };
+        }
+        return { key: 'unknown', label: dateStr };
+    }
+
+    function getMonthlyBreakdown(sales) {
+        const map = {};
+        sales.forEach((s, i) => {
+            const info = getMonthInfo(s.date);
+            if (!map[info.key]) map[info.key] = { key: info.key, label: info.label, total: 0, invSet: new Set() };
+            map[info.key].total += (parseFloat(s.price) || 0);
+            map[info.key].invSet.add(s.invoiceId || ('SINGLE_' + (s.id ?? i)));
+        });
+        return Object.values(map).sort((a, b) => b.key.localeCompare(a.key));
+    }
+
+    function openMonthlySalesReport() {
+        const activeWh = getActiveWarehouse();
+        const sales = getActiveSales();
+        const months = getMonthlyBreakdown(sales);
+        const allTimeTotal = sales.reduce((acc, s) => acc + (parseFloat(s.price) || 0), 0);
+
+        document.getElementById('report-modal-title').innerHTML = `<i class="fas fa-calendar-alt"></i> مبيعات الشهور (${escapeHtml(activeWh.name)})`;
+
+        let html = `
+            <div style="background:#0a192f; color:#fff; padding:12px; border-radius:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span style="font-size:0.82rem; color:#93c5fd; font-weight:700;">الإجمالي الكلي لكل الشهور</span>
+                <strong style="color:#10b981; font-size:1.05rem;">${allTimeTotal.toLocaleString()} ج.م</strong>
+            </div>`;
+
+        if (!months.length) {
+            html += `<p style="color:#64748b; text-align:center; padding:16px; font-size:0.8rem;">لا توجد مبيعات مسجلة.</p>`;
+        } else {
+            html += months.map(m => `
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:14px; padding:12px; margin-bottom:8px;">
+                    <div>
+                        <strong style="color:#0a192f; font-size:0.9rem; display:block;">📅 ${m.label}</strong>
+                        <span style="color:#64748b; font-size:0.72rem;">عدد الفواتير: ${m.invSet.size}</span>
+                    </div>
+                    <strong style="color:#10b981; font-size:0.98rem; background:#ecfdf5; padding:4px 10px; border-radius:10px;">${m.total.toLocaleString()} ج</strong>
+                </div>`).join('');
+        }
+
+        document.getElementById('report-content').innerHTML = html;
+        setModal('report-modal', true);
+        pushBackState('report');
     }
 
     // إدارة النوافذ والرجوع
@@ -653,7 +713,13 @@
     }
 
     // المخازن
-    function openWarehousesModal() { pushBackState('warehouses'); renderWarehousesModal(); setModal('warehouses-modal', true); }
+    function openWarehousesModal() {
+        pushBackState('warehouses');
+        const searchInp = document.getElementById('whStockSearchInput');
+        if (searchInp) searchInp.value = '';
+        renderWarehousesModal();
+        setModal('warehouses-modal', true);
+    }
     function closeWarehousesModal() { setModal('warehouses-modal', false); }
 
     function createNewWarehouse() {
@@ -688,17 +754,56 @@
         : qty <= 5 ? { color: '#ef4444', text: `⚠️ آخر ${qty}`, bold: true }
         : { color: '#94a3b8', text: `متاح: ${qty}`, bold: false };
 
+    function clearWhStockSearch() {
+        const inp = document.getElementById('whStockSearchInput');
+        if (!inp) return;
+        inp.value = '';
+        renderWarehouseStockPreview();
+        inp.focus();
+    }
+
+    function renderWarehouseStockPreview() {
+        const inp = document.getElementById('whStockSearchInput');
+        const clearBtn = document.getElementById('clear-wh-search-btn');
+        const term = (inp?.value || '').trim();
+        if (clearBtn) clearBtn.style.display = term.length ? 'flex' : 'none';
+
+        const inv = getActiveInventory();
+        const filtered = smartFilter(inv, term);
+        document.getElementById('wh-stock-preview').innerHTML = !filtered.length
+            ? `<div style="text-align:center; color:#64748b; padding:10px;">${term ? `لا توجد نتائج لـ "${escapeHtml(term)}"` : 'لا توجد أصناف'}</div>`
+            : filtered.map(item => {
+                const hasColors = !!item.colors?.length;
+                const st = stockMeta(itemTotalQty(item));
+                const badge = hasColors ? `<span style="color:#60a5fa; font-size:0.66rem; background:rgba(96,165,250,0.15); padding:1px 6px; border-radius:6px; margin-right:4px;">🎨 ${item.colors.length}</span>` : '';
+                return `
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; padding:6px 4px; border-bottom:1px solid rgba(255,255,255,0.06); gap:6px;">
+                    <span style="flex:1; min-width:0; word-break:break-word;">${highlightMatch(item.name, term)} ${badge}</span>
+                    <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+                        <span style="color:${st.color}; font-weight:${st.bold ? 'bold' : 'normal'};">${st.text}</span>
+                        <span style="color:#ff6b00; font-weight:bold;">${item.price} ج</span>
+                        <i class="fas fa-pen" onclick="openEditItemModal(${item.id})" style="color:#60a5fa; cursor:pointer;"></i>
+                    </div>
+                </div>`;
+            }).join('');
+    }
+
     function renderWarehousesModal() {
-        const { activeWh, invVal, salesVal, invoicesCount } = getActiveWarehouseTotals();
+        const { activeWh, invVal, invoicesCount, sales } = getActiveWarehouseTotals();
+        const now = new Date();
+        const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const currentMonthTotal = sales
+            .filter(s => getMonthInfo(s.date).key === currentMonthKey)
+            .reduce((acc, s) => acc + (parseFloat(s.price) || 0), 0);
 
         document.getElementById('wh-summary-cards').innerHTML = `
             <div style="background:#1e293b; padding:8px 6px; border-radius:12px; text-align:center; border:1px solid #334155;">
                 <span style="display:block; font-size:0.68rem; color:#94a3b8;">قيمة المخزون</span>
                 <strong style="color:#ff6b00; font-size:0.88rem;">${invVal.toLocaleString()} ج</strong>
             </div>
-            <div style="background:#1e293b; padding:8px 6px; border-radius:12px; text-align:center; border:1px solid #334155;">
-                <span style="display:block; font-size:0.68rem; color:#94a3b8;">إجمالي المبيعات</span>
-                <strong style="color:#10b981; font-size:0.88rem;">${salesVal.toLocaleString()} ج</strong>
+            <div onclick="openMonthlySalesReport()" style="background:#1e293b; padding:8px 6px; border-radius:12px; text-align:center; border:1px solid #10b981; cursor:pointer;" title="اضغط لعرض كل الشهور">
+                <span style="display:block; font-size:0.66rem; color:#94a3b8;">مبيعات الشهر <i class="fas fa-calendar-alt" style="color:#10b981;"></i></span>
+                <strong style="color:#10b981; font-size:0.88rem;">${currentMonthTotal.toLocaleString()} ج</strong>
             </div>
             <div style="background:#1e293b; padding:8px 6px; border-radius:12px; text-align:center; border:1px solid #334155;">
                 <span style="display:block; font-size:0.68rem; color:#94a3b8;">الفواتير</span>
@@ -721,24 +826,9 @@
                 </div>`;
         }).join('');
 
-        document.getElementById('wh-stock-title').innerText = `📦 بضاعة (${activeWh.name}):`;
-        const inv = getActiveInventory();
-        document.getElementById('wh-stock-preview').innerHTML = !inv.length
-            ? `<div style="text-align:center; color:#64748b; padding:10px;">لا توجد أصناف</div>`
-            : inv.map(item => {
-                const hasColors = !!item.colors?.length;
-                const st = stockMeta(itemTotalQty(item));
-                const badge = hasColors ? `<span style="color:#60a5fa; font-size:0.66rem; background:rgba(96,165,250,0.15); padding:1px 6px; border-radius:6px; margin-right:4px;">🎨 ${item.colors.length}</span>` : '';
-                return `
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; padding:6px 4px; border-bottom:1px solid rgba(255,255,255,0.06); gap:6px;">
-                    <span style="flex:1; min-width:0; word-break:break-word;">${escapeHtml(item.name)} ${badge}</span>
-                    <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
-                        <span style="color:${st.color}; font-weight:${st.bold ? 'bold' : 'normal'};">${st.text}</span>
-                        <span style="color:#ff6b00; font-weight:bold;">${item.price} ج</span>
-                        <i class="fas fa-pen" onclick="openEditItemModal(${item.id})" style="color:#60a5fa; cursor:pointer;"></i>
-                    </div>
-                </div>`;
-            }).join('');
+        const searchInp = document.getElementById('whStockSearchInput');
+        if (searchInp) searchInp.placeholder = `ابحث في بضاعة (${activeWh.name})...`;
+        renderWarehouseStockPreview();
     }
 
     // ==================== نظام الألوان الموحد (إضافة + تعديل) ====================
@@ -1041,7 +1131,6 @@
                                 <div class="micro-item-top"><span class="micro-item-name">${highlightMatch(item.name, term)}</span><span class="micro-item-price">${item.price} ج</span></div>
                                 <div class="micro-item-bottom"><span style="color:${st.color}; font-weight:${st.bold ? 'bold' : 'normal'};">🎨 ${item.colors.length} ألوان</span><span style="color:#10b981;"><i class="fas fa-caret-down"></i> اختر اللون</span></div>
                             </div>
-                            <div class="micro-edit-btn" onclick="event.stopPropagation(); openEditItemModal(${item.id})"><i class="fas fa-pen-to-square"></i></div>
                         </div>
                         <div class="color-expand" id="color-expand-${item.id}" style="display:none;">${chips}</div>`;
                 }
@@ -1055,7 +1144,6 @@
                             <div class="micro-item-top"><span class="micro-item-name">${highlightMatch(item.name, term)}${badge}</span><span class="micro-item-price">${item.price} ج</span></div>
                             <div class="micro-item-bottom"><span style="color:${st.color}; font-weight:${st.bold ? 'bold' : 'normal'};">${st.text}</span><span style="color:#10b981;"><i class="fas fa-plus-circle"></i> سلة</span></div>
                         </div>
-                        <div class="micro-edit-btn" onclick="event.stopPropagation(); openEditItemModal(${item.id})"><i class="fas fa-pen-to-square"></i></div>
                     </div>`;
             }).join('');
         }
@@ -1222,7 +1310,7 @@
         const groupedByDay = {};
         sales.forEach(s => {
             const day = groupedByDay[s.date] ??= { total: 0, invoices: {}, order: [] };
-            day.total += s.price;
+            day.total += (parseFloat(s.price) || 0);
             const invKey = s.invoiceId || ('SINGLE_' + s.id);
             if (!day.invoices[invKey]) {
                 day.invoices[invKey] = { time: s.time || '---', customerName: s.customerName || '', total: 0, items: [] };
@@ -1230,7 +1318,7 @@
             }
             if (s.customerName && !day.invoices[invKey].customerName) day.invoices[invKey].customerName = s.customerName;
             day.invoices[invKey].items.push(s);
-            day.invoices[invKey].total += s.price;
+            day.invoices[invKey].total += (parseFloat(s.price) || 0);
         });
 
         document.getElementById('report-modal-title').innerHTML = `<i class="fas fa-chart-pie"></i> إحصائيات (${escapeHtml(activeWh.name)})`;
@@ -1309,7 +1397,7 @@
     function closeReportModal() { setModal('report-modal', false); }
     function switchTab(tab) { if (tab === 'home') closeAllModals(); }
 
-    // لوحة التحكم الرئيسية (النواقص فقط)
+    // لوحة التحكم الرئيسية (النواقص مع السعر)
     function updateUI() {
         const activeWh = getActiveWarehouse();
         const inv = getActiveInventory();
@@ -1322,9 +1410,10 @@
             ? `<p style="color:#10b981; font-size:0.78rem; text-align:center; padding:8px; font-weight:bold;">✅ كل الأصناف متوفرة بكميات ممتازة</p>`
             : lowStock.map(item => {
                 const q = itemTotalQty(item);
-                return `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #f1f5f9; font-size:0.8rem;">
-                    <span style="font-weight:700; color:#1e293b;">${escapeHtml(item.name)}</span>
-                    <div style="display:flex; align-items:center; gap:8px;">
+                return `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #f1f5f9; font-size:0.8rem; gap:6px;">
+                    <span style="font-weight:700; color:#1e293b; flex:1; min-width:0; word-break:break-word;">${escapeHtml(item.name)}</span>
+                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                        <span style="color:#ff6b00; font-weight:900; font-size:0.76rem;">${item.price} ج</span>
                         <span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:8px; font-weight:900; font-size:0.72rem;">${q === 0 ? 'نفد ❌' : `متبقي ${q}`}</span>
                         <button onclick="requirePassword(() => openEditItemModal(${item.id}))" style="background:#eff6ff; color:#2563eb; border:none; width:26px; height:26px; border-radius:7px; cursor:pointer;"><i class="fas fa-plus" style="font-size:0.7rem;"></i></button>
                     </div>
