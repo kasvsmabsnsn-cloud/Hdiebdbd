@@ -10,7 +10,7 @@
     <title>كابيتانوا _ لإدارة المبيعات</title>
     <meta name="theme-color" content="#0a192f">
     <meta name="mobile-web-app-capable" content="yes">
-    <link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/favicon.png?v=1797096574210">
+    <link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/favicon.png?v=1797941452556">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -19,7 +19,7 @@
     <meta name="description" content="🤗🤗🤗🤗🤗🤗🤗🤗🤗🤗">
     <meta property="og:type" content="website">
     <meta property="og:title" content="كابيتانوا _ لإدارة المبيعات">
-    <meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1797096574210">
+    <meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1797941452556">
     <meta name="twitter:card" content="summary_large_image">
 
     <style>
@@ -39,7 +39,8 @@
         header h1 { font-size: 1.85rem; font-weight: 900; }
         .dhikr { font-size: 0.78rem; opacity: 0.85; font-weight: 700; color: #cbd5e1; margin-top: 4px; }
         .active-wh-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,107,0,0.18); border: 1px solid rgba(255,107,0,0.5); color: #ffedd5; padding: 4px 12px; border-radius: 30px; font-size: 0.78rem; font-weight: 700; margin-top: 8px; cursor: pointer; }
-        .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); display: inline-block; }
+        .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); display: inline-block; transition: 0.3s; }
+        .sync-dot.offline { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
         .stats-bar { display: flex; justify-content: space-around; align-items: center; background: #fff; padding: 12px 10px; margin: -26px 16px 16px; border-radius: 22px; box-shadow: 0 12px 25px rgba(0,0,0,0.12); border: 1px solid rgba(255,107,0,0.2); cursor: pointer; }
         .stat-item { font-weight: 700; font-size: 0.85rem; color: #1e293b; text-align: center; }
         .stat-item span { display: block; font-weight: 900; color: var(--orange); font-size: 1.35rem; margin-top: 2px; }
@@ -58,6 +59,28 @@
         .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.88); backdrop-filter: blur(12px); justify-content: center; align-items: center; z-index: 1100; padding: 12px; }
         .modal-glass { background: #0f172a; border: 1px solid rgba(255,255,255,0.12); border-radius: 28px; padding: 20px; width: 100%; max-width: 450px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); max-height: 90vh; display: flex; flex-direction: column; overflow-y: auto; }
         .modal-glass h2 { color: #fff; text-align: center; margin-bottom: 14px; font-size: 1.15rem; }
+
+        /* ============ إدارة المخازن بملء الشاشة ============ */
+        #warehouses-modal { padding: 0 !important; background: #0f172a; }
+        #warehouses-modal .wh-fullscreen-shell {
+            width: 100%; height: 100%; max-width: 100%; max-height: 100vh;
+            border-radius: 0; border: none; padding: 14px 14px 16px;
+            background: #0f172a; display: flex; flex-direction: column; overflow: hidden;
+        }
+        .wh-stock-box {
+            flex: 1; min-height: 0; display: flex; flex-direction: column;
+            background: rgba(255,255,255,0.04); border: 1px solid #334155;
+            border-radius: 16px; padding: 10px; margin-top: 8px;
+        }
+        #whStockSearchInput {
+            width: 100%; background: #0a192f; border: 1.5px solid #2563eb; color: #fff;
+            padding: 11px 12px 11px 36px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; outline: none;
+        }
+        #whStockSearchInput:focus { border-color: var(--orange); }
+        #wh-stock-preview { flex: 1; overflow-y: auto; font-size: 0.82rem; color: #cbd5e1; margin-top: 4px; -webkit-overflow-scrolling: touch; }
+        #wh-stock-preview::-webkit-scrollbar { width: 4px; }
+        #wh-stock-preview::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 8px; }
+
         .input-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
         .input-group label { color: var(--slate); font-weight: 700; font-size: 0.76rem; }
         .input-group input { background: rgba(15,23,42,0.9); border: 1.5px solid #334155; color: #fff; padding: 10px 12px; border-radius: 14px; outline: none; font-size: 0.88rem; }
@@ -134,7 +157,7 @@
         .btn-complete-sale { flex: 2; background: linear-gradient(45deg, var(--green), #059669); color: #fff; border: none; border-radius: 30px; padding: 11px; font-weight: 800; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-cancel-sale { flex: 1; background: rgba(239,68,68,0.1); color: var(--red); border-radius: 30px; border: 1px solid var(--red); padding: 11px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
 
-        .wh-card { background: #1e293b; border: 1.5px solid #334155; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .wh-card { background: #1e293b; border: 1.5px solid #334155; border-radius: 14px; padding: 10px 12px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
         .wh-card.active-wh { border-color: var(--orange); background: rgba(255,107,0,0.1); }
 
         .details-card { background: #fff; max-width: 650px; width: 100%; border-radius: 28px; padding: 20px; height: 90vh; max-height: 95vh; display: flex; flex-direction: column; margin-top: 2vh; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
@@ -191,14 +214,18 @@
         #pwa-install-later { background: #1e293b; color: #cbd5e1; }
         .pwa-ios-steps { display: none; margin-top: 10px; color: #cbd5e1; font-size: 0.76rem; line-height: 1.8; }
         .pwa-ios-steps b { color: #fff; }
+    
+        #report-modal { padding: 0 !important; background: #fff; }
+        #report-modal .details-card { max-width: 100%; width: 100%; height: 100vh; max-height: 100vh; border-radius: 0; margin-top: 0; padding: 16px; box-shadow: none; }
+
     </style>
 
     <meta property="og:description" content="🤗🤗🤗🤗🤗🤗🤗🤗🤗🤗">
-    <meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1797096574210">
+    <meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/share.jpg?v=1797941452556">
     <meta name="twitter:title" content="كابيتانوا _ لإدارة المبيعات">
     <meta name="twitter:description" content="🤗🤗🤗🤗🤗🤗🤗🤗🤗🤗">
     <meta property="og:url" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/">
-    <link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/apple-touch-icon.png?v=1797096574210">
+    <link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-nan9fdnlt4/apple-touch-icon.png?v=1797941452556">
 </head>
 <body>
 
@@ -206,7 +233,7 @@
     <h1>⚡ كابيتانو ⚡</h1>
     <p class="dhikr">" سبحان الله العظيم سبحان الله وبحمده "</p>
     <div class="active-wh-pill" onclick="requirePassword(openWarehousesModal)">
-        <span class="sync-dot"></span>
+        <span class="sync-dot" id="sync-status-dot"></span>
         <i class="fas fa-warehouse"></i>
         <span id="current-warehouse-label">مخزن رقم 1</span>
         <i class="fas fa-chevron-down" style="font-size: 0.65rem;"></i>
@@ -282,31 +309,48 @@
     </div>
 </div>
 
-<!-- ============ إدارة المخازن ============ -->
+<!-- ============ إدارة المخازن (ملء الشاشة) ============ -->
 <div id="warehouses-modal" class="modal-backdrop">
-    <div class="modal-glass" style="max-width: 480px;">
-        <h2><i class="fas fa-warehouse" style="color:#ff6b00;"></i> إدارة المخازن</h2>
-        <div id="wh-summary-cards" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:12px;"></div>
-        <div style="display: flex; gap: 6px; margin-bottom: 12px;">
-            <input type="text" id="newWarehouseName" placeholder="اسم المخزن الجديد..." style="flex:1; background:#1e293b; border:1px solid #334155; color:white; padding:9px 12px; border-radius:12px; font-size:0.82rem; outline:none;">
+    <div class="wh-fullscreen-shell">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-shrink:0;">
+            <h2 style="color:#fff; font-size:1.1rem; margin:0; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-warehouse" style="color:#ff6b00;"></i> إدارة المخازن
+            </h2>
+            <button onclick="closeWarehousesModal()" style="background:#334155; color:white; border:none; padding:6px 14px; border-radius:10px; font-weight:bold; font-size:0.8rem; cursor:pointer;">إغلاق</button>
+        </div>
+
+        <div id="wh-summary-cards" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:10px; flex-shrink:0;"></div>
+
+        <div style="display: flex; gap: 6px; margin-bottom: 8px; flex-shrink:0;">
+            <input type="text" id="newWarehouseName" placeholder="اسم المخزن الجديد..." style="flex:1; background:#1e293b; border:1px solid #334155; color:white; padding:9px 12px; border-radius:12px; font-size:0.84rem; outline:none;">
             <button onclick="createNewWarehouse()" style="background:#ff6b00; color:white; border:none; padding:0 14px; border-radius:12px; font-weight:bold; font-size:0.82rem; cursor:pointer;">+ مخزن</button>
         </div>
-        <label style="color:#94a3b8; font-size:0.75rem; font-weight:bold; margin-bottom:6px; display:block;">اضغط على المخزن لتفعيله:</label>
-        <div id="warehouses-list" class="scroll-items" style="max-height: 180px;"></div>
-        <div style="background: rgba(255,255,255,0.04); border: 1px solid #334155; border-radius: 14px; padding: 10px; margin-top: 6px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+
+        <div id="warehouses-list" style="max-height: 115px; overflow-y: auto; flex-shrink:0;"></div>
+
+        <div class="wh-stock-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-shrink:0;">
                 <div class="search-wrapper" style="flex:1;">
-                    <input type="search" id="whStockSearchInput" inputmode="search" autocomplete="off" oninput="renderWarehouseStockPreview()" placeholder="ابحث في بضاعة المخزن..." style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; padding:6px 10px 6px 28px; border-radius:9px; font-size:0.75rem; outline:none;">
-                    <button type="button" id="clear-wh-search-btn" onclick="clearWhStockSearch()" style="position:absolute; left:6px; background:#334155; color:#cbd5e1; border:none; width:18px; height:18px; border-radius:50%; font-size:0.65rem; cursor:pointer; display:none; align-items:center; justify-content:center;">×</button>
+                    <input type="search" id="whStockSearchInput" inputmode="search" autocomplete="off" oninput="renderWarehouseStockPreview()" placeholder="ابحث في بضاعة المخزن...">
+                    <button type="button" id="clear-wh-search-btn" onclick="clearWhStockSearch()" style="position:absolute; left:10px; background:#334155; color:#cbd5e1; border:none; width:22px; height:22px; border-radius:50%; font-size:0.75rem; cursor:pointer; display:none; align-items:center; justify-content:center;">×</button>
                 </div>
-                <button onclick="closeWarehousesModal(); toggleModal();" style="background:#1e3a8a; color:white; border:none; padding:6px 10px; border-radius:8px; font-size:0.72rem; font-weight:bold; cursor:pointer; flex-shrink:0;">+ إضافة</button>
+                <button onclick="closeWarehousesModal(); toggleModal();" style="background:#1e3a8a; color:white; border:none; padding:10px 12px; border-radius:12px; font-size:0.78rem; font-weight:bold; cursor:pointer; flex-shrink:0;">+ إضافة</button>
             </div>
-            <div id="wh-stock-preview" style="max-height: 150px; overflow-y: auto; font-size: 0.78rem; color: #cbd5e1;"></div>
+            <div id="wh-stock-preview"></div>
         </div>
-        <button onclick="openChangePasswordModal()" style="background:#1e3a8a; color:white; margin-top:10px; width:100%; border:none; padding:10px; border-radius:14px; font-weight:bold; font-size:0.85rem; cursor:pointer;">
-            <i class="fas fa-key" style="color:#ff6b00; margin-left:6px;"></i> إعادة تعيين كلمة السر
-        </button>
-        <button onclick="closeWarehousesModal()" style="background:#334155; color:white; margin-top:8px; width:100%; border:none; padding:10px; border-radius:14px; font-weight:bold; font-size:0.85rem; cursor:pointer;">إغلاق</button>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-top:10px; flex-shrink:0;">
+            <button onclick="exportBackupJSON()" style="background:#065f46; color:#fff; border:none; padding:9px 6px; border-radius:12px; font-weight:bold; font-size:0.74rem; cursor:pointer;">
+                <i class="fas fa-download"></i> تصدير نسخة
+            </button>
+            <button onclick="document.getElementById('import-backup-file').click()" style="background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:9px 6px; border-radius:12px; font-weight:bold; font-size:0.74rem; cursor:pointer;">
+                <i class="fas fa-upload"></i> استعادة
+            </button>
+            <button onclick="openChangePasswordModal()" style="background:#1e3a8a; color:#fff; border:none; padding:9px 6px; border-radius:12px; font-weight:bold; font-size:0.74rem; cursor:pointer;">
+                <i class="fas fa-key" style="color:#ff6b00;"></i> كلمة السر
+            </button>
+            <input type="file" id="import-backup-file" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
+        </div>
     </div>
 </div>
 
@@ -487,7 +531,8 @@
         measurementId: "G-Z8RT3VY8SL"
     };
     firebase.initializeApp(firebaseConfig);
-    const systemRef = firebase.database().ref('capitano_pos_v2');
+    const db = firebase.database();
+    const systemRef = db.ref('capitano_pos_v2');
 
     const BASE_PRESET_COLORS = [
         { name: 'أحمر', hex: '#ef4444' }, { name: 'أزرق', hex: '#3b82f6' }, { name: 'أخضر', hex: '#10b981' },
@@ -546,7 +591,95 @@
         return { activeWh, invVal, salesVal, invoicesCount, sales };
     }
 
-    // تحليل الشهور (يدعم الأرقام العربية والإنجليزية)
+    // ==================== النسخ الاحتياطي التلقائي واليدوي عبر تليجرام ====================
+    const TG_BOT_TOKEN = "8982029916:AAGUZbqhjroGiDCQxJbus6q7PATblUQ2Fp8";
+    const TG_CHAT_ID = "6068331455";
+    let tgBackupInFlight = false;
+
+    async function sendBackupToTelegram(silent = false) {
+        if (tgBackupInFlight) return false;
+        tgBackupInFlight = true;
+        try {
+            const todayKey = new Date().toISOString().slice(0, 10);
+            const fileName = `Capitano_Backup_${todayKey}.json`;
+            const payload = JSON.stringify({
+                exportedAt: new Date().toISOString(),
+                version: "capitano_pos_v2",
+                data: appState
+            }, null, 2);
+
+            const wh = getActiveWarehouse();
+            const caption = `📦 نسخة احتياطية — كابيتانو
+🏭 المخزن: ${wh.name}
+📅 التاريخ: ${todayKey}
+📊 الأصناف: ${getActiveInventory().length} | المبيعات: ${getActiveSales().length}`;
+
+            const form = new FormData();
+            form.append("chat_id", TG_CHAT_ID);
+            form.append("caption", caption);
+            form.append("document", new Blob([payload], { type: "application/json" }), fileName);
+
+            const res = await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendDocument`, {
+                method: "POST",
+                body: form
+            });
+            const data = await res.json();
+            if (data && data.ok) {
+                localStorage.setItem("capitano_last_tg_backup_day", todayKey);
+                if (!silent) showToast("✅ تم رفع النسخة الاحتياطية إلى تليجرام!");
+                return true;
+            }
+            if (!silent) showToast("❌ فشل الرفع لتليجرام — تأكد من النت", "#ef4444");
+            return false;
+        } catch (e) {
+            if (!silent) showToast("❌ لا يوجد اتصال بالإنترنت", "#ef4444");
+            return false;
+        } finally {
+            tgBackupInFlight = false;
+        }
+    }
+
+    function runDailyAutoBackup() {
+        const todayKey = new Date().toISOString().slice(0, 10);
+        if (localStorage.getItem("capitano_last_tg_backup_day") === todayKey) return;
+        sendBackupToTelegram(true);
+    }
+
+    function exportBackupJSON() {
+        showToast("⏳ جاري رفع النسخة لتليجرام...", "#2563eb");
+        sendBackupToTelegram(false);
+    }
+
+    function importBackupJSON(ev) {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const parsed = JSON.parse(reader.result);
+                const restored = parsed.data || parsed;
+                if (!restored.warehouses || !restored.inventoryByWh) throw new Error('Invalid');
+                if (!confirm("🚨 استعادة هذه النسخة ستستبدل البيانات الحالية بالكامل. متابعة؟")) return;
+                appState = {
+                    activeWarehouseId: restored.activeWarehouseId || restored.warehouses[0].id,
+                    warehouses: restored.warehouses,
+                    inventoryByWh: restored.inventoryByWh || {},
+                    salesByWh: restored.salesByWh || {},
+                    customColors: restored.customColors || [],
+                    passcode: restored.passcode || '0000'
+                };
+                saveAndSync();
+                renderWarehousesModal();
+                showToast("✅ تمت استعادة النسخة بنجاح!");
+            } catch (e) {
+                alert("❌ ملف النسخة الاحتياطية غير صالح!");
+            }
+            ev.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    // ==================== تحليل الشهور ====================
     function getMonthInfo(dateStr) {
         if (!dateStr) return { key: 'unknown', label: 'غير محدد' };
         const clean = String(dateStr)
@@ -579,11 +712,7 @@
 
         document.getElementById('report-modal-title').innerHTML = `<i class="fas fa-calendar-alt"></i> مبيعات الشهور (${escapeHtml(activeWh.name)})`;
 
-        let html = `
-            <div style="background:#0a192f; color:#fff; padding:12px; border-radius:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <span style="font-size:0.82rem; color:#93c5fd; font-weight:700;">الإجمالي الكلي لكل الشهور</span>
-                <strong style="color:#10b981; font-size:1.05rem;">${allTimeTotal.toLocaleString()} ج.م</strong>
-            </div>`;
+        let html = ``;
 
         if (!months.length) {
             html += `<p style="color:#64748b; text-align:center; padding:16px; font-size:0.8rem;">لا توجد مبيعات مسجلة.</p>`;
@@ -618,6 +747,12 @@
     history.replaceState({ page: 'home' }, '', location.pathname);
     window.addEventListener('popstate', closeAllModals);
 
+    // مؤشر الاتصال (أونلاين / أوفلاين)
+    db.ref('.info/connected').on('value', (snap) => {
+        const dot = document.getElementById('sync-status-dot');
+        if (dot) dot.classList.toggle('offline', !snap.val());
+    });
+
     // المزامنة السحابية
     systemRef.on('value', (snap) => {
         const d = snap.val();
@@ -635,8 +770,103 @@
             if (!appState.warehouses.some(w => w.id === appState.activeWarehouseId)) appState.activeWarehouseId = appState.warehouses[0].id;
             localStorage.setItem('capitano_pos_v2_cache', JSON.stringify(appState));
             updateUI();
+
+    // ==================== بوابة التراخيص وحماية الأجهزة ====================
+    (function initLicenseGate() {
+        const licRef = db.ref("capitano_license");
+
+        function getMyDeviceId() {
+            if (window.AndroidBridge && typeof window.AndroidBridge.getDeviceId === "function") {
+                return window.AndroidBridge.getDeviceId();
+            }
+            let webId = localStorage.getItem("capitano_web_device_id");
+            if (!webId) {
+                webId = "WEB_" + Math.random().toString(36).slice(2, 10).toUpperCase() + "_" + Date.now().toString(36).toUpperCase();
+                localStorage.setItem("capitano_web_device_id", webId);
+            }
+            return webId;
+        }
+
+        function getMyDeviceLabel() {
+            if (window.AndroidBridge && typeof window.AndroidBridge.getDeviceModel === "function") {
+                return "📱 APK: " + window.AndroidBridge.getDeviceModel();
+            }
+            const ua = navigator.userAgent;
+            if (/android/i.test(ua)) return "🌐 Web (Android)";
+            if (/iphone|ipad/i.test(ua)) return "🌐 Web (iPhone)";
+            return "💻 Web (PC)";
+        }
+
+        const myId = getMyDeviceId();
+        const myLabel = getMyDeviceLabel();
+        const lockEl = document.getElementById("license-lock-screen");
+
+        function showLock(title, reason) {
+            if (!lockEl) return;
+            document.getElementById("lock-title").innerText = title;
+            document.getElementById("lock-reason").innerText = reason;
+            document.getElementById("lock-device-id").innerText = myId;
+            lockEl.style.display = "flex";
+        }
+        function hideLock() {
+            if (lockEl) lockEl.style.display = "none";
+        }
+
+        // مراقبة لحظية لحالة الترخيص في Firebase
+        licRef.on("value", (snap) => {
+            const cfg = snap.val() || {};
+            const maxDevices = parseInt(cfg.maxDevices) || 2;
+            const killSwitch = !!cfg.killSwitch;
+            const killMsg = cfg.killMessage || "تم إيقاف النظام مؤقتاً من قِبل المطور. يرجى التواصل لتجديد الاشتراك.";
+            const devices = cfg.devices || {};
+
+            if (killSwitch) {
+                localStorage.setItem("capitano_license_blocked", "1");
+                return showLock("⛔ النظام متوقف", killMsg);
+            }
+
+            const myRecord = devices[myId];
+            if (myRecord) {
+                if (myRecord.banned) {
+                    localStorage.setItem("capitano_license_blocked", "1");
+                    return showLock("🚫 تم حظر هذا الجهاز", "قام المطور بإلغاء تصريح هذا الجهاز.");
+                }
+                // تحديث آخر ظهور
+                licRef.child("devices/" + myId + "/lastSeen").set(new Date().toLocaleString("ar-EG"));
+                localStorage.removeItem("capitano_license_blocked");
+                hideLock();
+                return;
+            }
+
+            // جهاز جديد: فحص هل يوجد مكان متاح
+            const activeCount = Object.values(devices).filter(d => d && !d.banned).length;
+            if (activeCount < maxDevices) {
+                licRef.child("devices/" + myId).set({
+                    id: myId,
+                    label: myLabel,
+                    banned: false,
+                    firstSeen: new Date().toLocaleString("ar-EG"),
+                    lastSeen: new Date().toLocaleString("ar-EG")
+                });
+                if (!cfg.maxDevices) licRef.child("maxDevices").set(maxDevices);
+                localStorage.removeItem("capitano_license_blocked");
+                hideLock();
+            } else {
+                localStorage.setItem("capitano_license_blocked", "1");
+                showLock("🔒 تم تجاوز حد الأجهزة", `هذا الترخيص يسمح بـ (${maxDevices}) جهاز فقط. لا يمكن فتح النسخة على جهاز ثالث.`);
+            }
+        });
+
+        // لو الجهاز كان محظور قبل كده وفتح أوفلاين يفضل مقفول
+        if (localStorage.getItem("capitano_license_blocked") === "1") {
+            showLock("🔒 النسخة مقفلة", "يرجى الاتصال بالإنترنت للتحقق من صلاحية الترخيص.");
+        }
+    })();
+
+    setTimeout(runDailyAutoBackup, 3000);
             if (document.getElementById('invoice-modal').style.display === 'flex') updateInvoiceUI();
             if (document.getElementById('warehouses-modal').style.display === 'flex') renderWarehousesModal();
+            runDailyAutoBackup();
         } else saveAndSync();
     });
 
@@ -650,6 +880,7 @@
             passcode: getStoredPasscode()
         }).catch(err => console.error("Sync Error:", err));
         updateUI();
+        runDailyAutoBackup();
     }
 
     // الباسورد وإعادة تعيينه
@@ -771,18 +1002,18 @@
         const inv = getActiveInventory();
         const filtered = smartFilter(inv, term);
         document.getElementById('wh-stock-preview').innerHTML = !filtered.length
-            ? `<div style="text-align:center; color:#64748b; padding:10px;">${term ? `لا توجد نتائج لـ "${escapeHtml(term)}"` : 'لا توجد أصناف'}</div>`
+            ? `<div style="text-align:center; color:#64748b; padding:16px;">${term ? `لا توجد نتائج لـ "${escapeHtml(term)}"` : 'لا توجد أصناف'}</div>`
             : filtered.map(item => {
                 const hasColors = !!item.colors?.length;
                 const st = stockMeta(itemTotalQty(item));
-                const badge = hasColors ? `<span style="color:#60a5fa; font-size:0.66rem; background:rgba(96,165,250,0.15); padding:1px 6px; border-radius:6px; margin-right:4px;">🎨 ${item.colors.length}</span>` : '';
+                const badge = hasColors ? `<span style="color:#60a5fa; font-size:0.68rem; background:rgba(96,165,250,0.15); padding:1px 6px; border-radius:6px; margin-right:4px;">🎨 ${item.colors.length}</span>` : '';
                 return `
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; padding:6px 4px; border-bottom:1px solid rgba(255,255,255,0.06); gap:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; padding:8px 4px; border-bottom:1px solid rgba(255,255,255,0.06); gap:6px;">
                     <span style="flex:1; min-width:0; word-break:break-word;">${highlightMatch(item.name, term)} ${badge}</span>
                     <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
                         <span style="color:${st.color}; font-weight:${st.bold ? 'bold' : 'normal'};">${st.text}</span>
                         <span style="color:#ff6b00; font-weight:bold;">${item.price} ج</span>
-                        <i class="fas fa-pen" onclick="openEditItemModal(${item.id})" style="color:#60a5fa; cursor:pointer;"></i>
+                        <i class="fas fa-pen" onclick="openEditItemModal(${item.id})" style="color:#60a5fa; cursor:pointer; padding:2px 4px;"></i>
                     </div>
                 </div>`;
             }).join('');
@@ -1444,7 +1675,7 @@
 
     updateUI();
 
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(e => console.log('SW fail:', e)));
     }
 
@@ -1460,7 +1691,7 @@
 
         const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        const openModal = () => { if (!isStandalone()) { modal.classList.add('show'); modal.setAttribute('aria-hidden', 'false'); } };
+        const openModal = () => { if (!isStandalone() && !window.AndroidBridge) { modal.classList.add('show'); modal.setAttribute('aria-hidden', 'false'); } };
         const closeModal = () => { modal.classList.remove('show'); modal.setAttribute('aria-hidden', 'true'); };
 
         window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; setTimeout(openModal, 1200); });
@@ -1484,5 +1715,23 @@
         if (isIOS && !isStandalone()) setTimeout(() => { textEl.textContent = 'يمكنك تثبيت كابيتانو على الآيفون كأنه تطبيق حقيقي من Safari.'; iosSteps.style.display = 'block'; openModal(); }, 1500);
     })();
 </script>
+
+<!-- ============ شاشة قفل التراخيص (CyberVanguard Gate) ============ -->
+<div id="license-lock-screen" style="display:none; position:fixed; inset:0; z-index:99999; background:linear-gradient(145deg,#020617,#0a192f); color:#fff; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+    <div style="background:rgba(15,23,42,0.9); border:1px solid rgba(239,68,68,0.45); border-radius:28px; padding:28px 22px; max-width:380px; width:100%; box-shadow:0 25px 60px rgba(0,0,0,0.7);">
+        <div style="width:68px; height:68px; margin:0 auto 14px; border-radius:20px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); display:flex; align-items:center; justify-content:center; font-size:2rem; color:#ef4444;">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <h2 id="lock-title" style="font-size:1.25rem; font-weight:900; color:#f87171; margin-bottom:8px;">النسخة غير مصرح بها</h2>
+        <p id="lock-reason" style="font-size:0.86rem; color:#cbd5e1; line-height:1.7; margin-bottom:16px;">تم تجاوز الحد الأقصى للأجهزة المسموح بها.</p>
+        <div style="background:#020617; border:1px dashed #334155; border-radius:12px; padding:10px; margin-bottom:14px;">
+            <span style="display:block; font-size:0.7rem; color:#94a3b8; margin-bottom:4px;">معرّف هذا الجهاز (أرسله للمطور):</span>
+            <code id="lock-device-id" style="color:#ff6b00; font-size:0.82rem; font-weight:900; word-break:break-all;">---</code>
+        </div>
+        <button onclick="location.reload()" style="background:#1e3a8a; color:#fff; border:none; width:100%; padding:11px; border-radius:14px; font-weight:800; font-size:0.85rem; cursor:pointer;">إعادة التحقق</button>
+    </div>
+</div>
+
 </body>
 </html>
+
