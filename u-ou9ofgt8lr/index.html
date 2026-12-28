@@ -1,21 +1,138 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دردشة للتعارف والمقابلات</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دردشة للتعارف والمقابلات</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #ffffff;
+            color: #222;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 25px 20px 35px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f0f0f0;
+        }
+
+        /* الصورة */
+        .app-image {
+            width: 100%;
+            max-width: 320px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.2);
+            margin-bottom: 25px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* العنوان */
+        h1 {
+            font-size: 1.7rem;
+            color: #e91e63;
+            margin-bottom: 12px;
+            font-weight: 800;
+        }
+
+        /* الشرح */
+        .description {
+            font-size: 1rem;
+            line-height: 1.9;
+            color: #555;
+            margin-bottom: 30px;
+            padding: 0 5px;
+        }
+
+        /* زرار التحميل بأيقونة Google Play */
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #ffffff;
+            color: #222;
+            font-size: 1.05rem;
+            font-weight: bold;
+            padding: 12px 28px;
+            border-radius: 12px;
+            text-decoration: none;
+            border: 2px solid #222;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #222;
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .download-btn svg {
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .btn-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1.2;
+        }
+
+        .btn-text small {
+            font-size: 0.7rem;
+            font-weight: normal;
+            opacity: 0.7;
+        }
+
+        .btn-text span {
+            font-size: 1.05rem;
+            font-weight: bold;
+        }
+
+        .note {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 20px;
+        }
+    </style>
+
 <meta name="description" content="تطبيق آمن للمواعدات والمكالمات الآمنة">
-<meta property="og:type" content="website"><meta property="og:title" content="دردشة للتعارف والمقابلات">
-<meta property="og:description" content="تطبيق آمن للمواعدات والمكالمات الآمنة"><meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-ou9ofgt8lr/share.jpg?v=1798476477146">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-ou9ofgt8lr/share.jpg?v=1798476477146">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;display:grid;place-items:center;font-family:Tajawal,sans-serif;color:#f8fafc;background:radial-gradient(circle at 15% 10%,#1e3a8a66,transparent 35%),radial-gradient(circle at 90% 90%,#7c3aed55,transparent 35%),#070b16}
-.profile{width:min(680px,100%);padding:clamp(26px,6vw,56px);text-align:center;border:1px solid #ffffff1c;border-radius:34px;background:linear-gradient(145deg,#ffffff12,#ffffff04),#0b1020cc;box-shadow:0 30px 100px #0008;backdrop-filter:blur(24px)}
-.avatar{width:150px;height:150px;object-fit:cover;border-radius:38px;border:2px solid #a78bfa88;box-shadow:0 18px 50px #6366f144}
-h1{font-size:clamp(28px,6vw,44px);margin:24px 0 10px;font-weight:900}.bio{font-size:16px;line-height:2;color:#cbd5e1;white-space:pre-wrap;margin:0 auto;max-width:540px}
-.tag{display:inline-block;margin-top:28px;padding:9px 16px;border:1px solid #8b5cf644;border-radius:999px;color:#c4b5fd;font-size:12px;font-weight:800}
-</style>
+
 <meta name="theme-color" content="#111827">
+
+<meta property="og:type" content="website">
+
+<meta property="og:title" content="دردشة للتعارف والمقابلات">
+
+<meta property="og:description" content="تطبيق آمن للمواعدات والمكالمات الآمنة">
+
+<meta property="og:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-ou9ofgt8lr/share.jpg?v=1798476547072">
+
+<meta name="twitter:image" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-ou9ofgt8lr/share.jpg?v=1798476547072">
+
+<meta name="twitter:card" content="summary_large_image">
 
 <meta name="twitter:title" content="دردشة للتعارف والمقابلات">
 
@@ -23,7 +140,50 @@ h1{font-size:clamp(28px,6vw,44px);margin:24px 0 10px;font-weight:900}.bio{font-s
 
 <meta property="og:url" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-ou9ofgt8lr/">
 
-<link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-ou9ofgt8lr/favicon.png?v=1798476477146">
+<link rel="icon" type="image/png" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-ou9ofgt8lr/favicon.png?v=1798476547072">
 
-<link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-ou9ofgt8lr/apple-touch-icon.png?v=1798476477146">
-</head><body><main class="profile"><img class="avatar" src="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-ou9ofgt8lr/share.jpg?v=1798462067339" alt="دردشة للتعارف والمقابلات"><h1>دردشة للتعارف والمقابلات</h1><p class="bio">تطبيق آمن للمواعدات والمكالمات الآمنة</p><span class="tag">PERSONAL PROFILE</span></main></body></html>
+<link rel="apple-touch-icon" href="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/u-ou9ofgt8lr/apple-touch-icon.png?v=1798476547072">
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- الصورة -->
+        <img src="https://raw.githubusercontent.com/kasvsmabsnsn-cloud/Thesalafikiller.web.app/main/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A2%D9%A2%D9%A6_%D9%A2%D9%A2%D9%A2%D9%A4%D9%A5%D9%A6_Google%20Play%20Store.jpg"
+             alt="تطبيق للتعارف والمقابلات الساخنة"
+             class="app-image">
+
+        <!-- العنوان الرئيسي -->
+        <h1>للتعارف والمقابلات الساخنة</h1>
+
+        <!-- الشرح -->
+        <p class="description">
+            تعرّف على شريك حياتك بسهولة وأمان. تطبيقنا يوفّر لك مقابلات
+            مباشرة، لايفات ساخنة، وتجربة مواعدة عصرية بكل خصوصية.
+        </p>
+
+        <!-- زرار التحميل -->
+        <a href="https://github.com/kasvsmabsnsn-cloud/Thesalafikiller.web.app/raw/refs/heads/main/%D9%84%D9%84%D8%AA%D8%B9%D8%A7%D8%B1%D9%81%20%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%A8%D9%84%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D8%A7%D8%AE%D9%86%D8%A9_1.0.apk"
+           download
+           class="download-btn">
+
+            <!-- أيقونة Google Play -->
+            <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#00D2FF" d="M47 512c-13 0-24-5-32-14L271 256 15 14C7 23 0 36 0 51v410c0 15 7 28 15 37 8 9 19 14 32 14z"/>
+                <path fill="#00F076" d="M47 512c8 0 17-3 25-8l277-158-78-78L47 512z"/>
+                <path fill="#FF3A44" d="M15 14C23 5 34 0 47 0c8 0 17 3 25 8l277 158-78 78L15 14z"/>
+                <path fill="#FFC900" d="M349 166l-78 78 78 78 108-61c19-11 19-29 0-40l-108-55z"/>
+            </svg>
+
+            <span class="btn-text">
+                <small>تحميل التطبيق</small>
+                <span>Google Play</span>
+            </span>
+        </a>
+
+        <p class="note">بعد التحميل، افتح الملف وثبّته على جهازك.</p>
+
+    </div>
+
+</body>
+</html>
