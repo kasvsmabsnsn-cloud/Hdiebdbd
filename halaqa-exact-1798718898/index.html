@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+    <title>أكاديمية الحلقة</title>
+    <meta name="description" content="أكاديمية الحلقة — منصة تعليمية متكاملة." />
+    <meta name="theme-color" content="#f4f7fb" />
+    <meta name="robots" content="index, follow" />
+
+    <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1RLXb9oe8HjrMYD1bRmK1trrGphCmed37" />
+    <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1RLXb9oe8HjrMYD1bRmK1trrGphCmed37" />
+    <link rel="manifest" href="manifest.json" />
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=double_arrow" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --card: #ffffff;
+            --ink: #17243a;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --blue: #2563eb;
+            --blue2: #4f8df7;
+            --green: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --shadow: 0 10px 30px rgba(32, 55, 90, 0.07);
+            --radius: 22px;
+
+            /* Hero Layout Controls */
+            --hero-logo-width: 420px;
+            --hero-logo-offset-y: -40px;
+            --home-image-to-leaderboard: -12px;
+            --home-leaderboard-to-buttons: 16px;
+            --home-buttons-gap: 10px;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; background: var(--bg); color-scheme: light; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Cairo', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        button, input, textarea, select { font-family: inherit; }
+        button { cursor: pointer; border: 0; }
+
+        /* ===== Salawat Splash ===== */
+        .salawat-splash {
+            position: fixed; inset: 0; background: #f4f7fb;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 999999; transition: opacity 0.4s ease;
+        }
+        .salawat-splash.hidden { opacity: 0; pointer-events: none; }
+        .salawat-text {
+            font-size: clamp(2.2rem, 8vw, 4rem); font-weight: 900;
+            color: #172033; margin: 0; user-select: none;
+        }
+
+        /* ===== Floating Top Glass & Tools ===== */
+        #academyTopGlass {
+            position: fixed; inset: 0 0 auto 0; height: 110px; z-index: 9990;
+            pointer-events: none;
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            background: linear-gradient(to bottom, rgba(244,247,251,0.92), rgba(244,247,251,0));
+        }
+        #academyFloatingTools {
+            position: fixed; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px;
+            z-index: 9995; display: flex; align-items: center; justify-content: space-between;
+            direction: rtl; pointer-events: none;
+        }
+        .academy-float-btn {
+            pointer-events: auto; width: 50px; height: 50px;
+            border: 1px solid rgba(226,232,240,0.85); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: #111827; background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(16px); box-shadow: 0 6px 20px rgba(15,23,42,0.08);
+            transition: transform 0.18s ease;
+        }
+        .academy-float-btn:active { transform: scale(0.94); }
+        .academy-menu-lines { width: 20px; display: flex; flex-direction: column; gap: 5px; }
+        .academy-menu-lines i { height: 2.5px; width: 100%; border-radius: 8px; background: #111827; display: block; }
+        .academy-menu-lines i:first-child { width: 13px; }
+        .academy-double-arrow { font-family: 'Material Symbols Outlined' !important; font-size: 26px !important; line-height: 1; }
+
+        /* ===== Sidebar ===== */
+        #sidebarOverlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(15,23,42,0.38); backdrop-filter: blur(6px);
+            opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+        }
+        #sidebarOverlay.open { opacity: 1; pointer-events: auto; }
+        #sidebarMenu {
+            position: absolute; right: 0; top: 0; height: 100%; width: min(82%, 310px);
+            background: #ffffff; color: var(--ink);
+            transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: -12px 0 36px rgba(15,23,42,0.12); padding: 24px;
+            display: flex; flex-direction: column;
+        }
+        #sidebarOverlay.open #sidebarMenu { transform: translateX(0); }
+        .sidebar-item {
+            width: 100%; display: flex; align-items: center; gap: 14px;
+            padding: 13px 14px; border-radius: 14px; background: #f8fafc;
+            border: 1px solid #e2e8f0; transition: all 0.2s; cursor: pointer;
+            color: var(--ink); text-align: right; margin-bottom: 10px;
+        }
+        .sidebar-item:hover { background: #eff6ff; border-color: #bfdbfe; }
+        .sidebar-item .icon-box {
+            width: 38px; height: 38px; border-radius: 11px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .icon-box.orange { background: #ffedd5; color: #ea580c; }
+        .icon-box.red { background: #fee2e2; color: #dc2626; }
+        .icon-box.blue { background: #dbeafe; color: #2563eb; }
+        .icon-box.green { background: #dcfce7; color: #16a34a; }
+        .icon-box.purple { background: #f3e8ff; color: #9333ea; }
+
+        /* ===== Home Leaderboard Marquee ===== */
+        .leaderboard-viewport {
+            width: 100%; overflow: hidden; position: relative; direction: ltr;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+        }
+        .leaderboard-track {
+            display: flex; width: max-content; gap: 14px;
+            animation: lbMarqueeScroll 14s linear infinite;
+        }
+        @keyframes lbMarqueeScroll {
+            0% { transform: translate3d(0,0,0); }
+            100% { transform: translate3d(calc(-50% - 7px), 0, 0); }
+        }
+        .leaderboard-card {
+            min-width: 135px; max-width: 145px; flex-shrink: 0;
+            display: flex; flex-direction: column; align-items: center;
+            text-align: center; direction: rtl; background: #fff;
+            border: 1px solid var(--line); border-radius: 20px; padding: 12px 10px;
+            box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+        }
+
+        /* ===== Home CTA Buttons ===== */
+        .cta-buttons-wrap {
+            display: flex; flex-direction: column; gap: var(--home-buttons-gap);
+            margin-top: var(--home-leaderboard-to-buttons);
+            width: 100%; max-width: 340px; margin-inline: auto; padding: 0 8px;
+        }
+        .cta-btn {
+            font-size: 15px; font-weight: 800; display: flex; align-items: center;
+            justify-content: center; gap: 10px; padding: 13px 26px; border-radius: 999px;
+            transition: transform 0.2s, box-shadow 0.2s; width: 100%;
+        }
+        .cta-btn:active { transform: scale(0.97); }
+        .cta-btn--ai {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;
+            box-shadow: 0 6px 22px rgba(37,99,235,0.28);
+        }
+        .cta-btn--payment {
+            background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0;
+            box-shadow: 0 6px 20px rgba(15,23,42,0.08);
+        }
+
+        /* ===== Integrated Platform Shell ===== */
+        .app-shell { max-width: 960px; margin: auto; min-height: 100vh; padding: 78px 14px 110px; }
+        .page { display: none; animation: fadeIn 0.28s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .topbar-status {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 14px; padding: 0 4px;
+        }
+        .connection { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; font-weight: 700; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+        .dot.ok { background: var(--green); }
+
+        /* ===== NEW: Live Analytics Card (Matches Attached Image) ===== */
+        .analytics-section-title {
+            display: flex; align-items: center; justify-content: space-between;
+            margin: 6px 2px 12px; font-weight: 900; font-size: 15px; color: var(--ink);
+        }
+        .analytics-section-title .en-tag {
+            font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 0.8px; text-transform: uppercase;
+        }
+        .analytics-card {
+            background: #ffffff;
+            border: 1px solid #e8eef5;
+            border-radius: 26px;
+            padding: 18px;
+            box-shadow: 0 12px 32px rgba(15,23,42,0.06);
+            margin-bottom: 20px;
+        }
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 600px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+        }
+        .analytics-chart-box {
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            border-radius: 20px;
+            padding: 14px 14px 10px;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .analytics-chart-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+        }
+        .analytics-chart-header h3 { margin: 0; font-size: 13px; font-weight: 800; color: #0f172a; }
+        .analytics-badge {
+            font-size: 10px; font-weight: 800; color: #2563eb; background: #eff6ff;
+            padding: 3px 9px; border-radius: 999px;
+        }
+        .analytics-gauge-box {
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            border-radius: 20px;
+            padding: 16px 12px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center;
+        }
+        .gauge-wrap { position: relative; width: 112px; height: 112px; margin-bottom: 8px; }
+        .gauge-wrap svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+        .gauge-center {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        .gauge-pct { font-size: 22px; font-weight: 900; color: #0f172a; line-height: 1.1; }
+        .gauge-sub { font-size: 10px; font-weight: 700; color: #64748b; }
+        .gauge-caption { font-size: 12px; font-weight: 800; color: #1e293b; }
+
+        .kpi-row {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+        }
+        @media (max-width: 520px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+        .kpi-mini {
+            background: #f8fafc; border: 1px solid #edf2f7; border-radius: 16px;
+            padding: 12px 8px; text-align: center;
+        }
+        .kpi-mini strong { display: block; font-size: 20px; font-weight: 900; line-height: 1.2; }
+        .kpi-mini span { font-size: 11px; color: #64748b; font-weight: 700; }
+        .kpi-blue strong { color: #0f172a; }
+        .kpi-green strong { color: #10b981; }
+        .kpi-red strong { color: #ef4444; }
+        .kpi-amber strong { color: #f59e0b; }
+
+        /* ===== Quick Grid & Cards ===== */
+        .section-head {
+            display: flex; align-items: center; justify-content: space-between; margin: 22px 2px 12px;
+        }
+        .section-head h2 { font-size: 16px; margin: 0; font-weight: 900; }
+        .section-head button { background: none; color: var(--blue); font-size: 12px; font-weight: 700; }
+        .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 520px) { .quick-grid { gap: 7px; } }
+        .quick {
+            background: #fff; border: 1px solid var(--line); border-radius: 18px;
+            padding: 13px 6px; text-align: center; box-shadow: 0 4px 14px rgba(15,23,42,0.03);
+            transition: transform 0.15s;
+        }
+        .quick:active { transform: scale(0.96); }
+        .quick-icon {
+            width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+            color: #fff; margin: 0 auto 7px; font-size: 17px;
+        }
+        .quick b { font-size: 11px; display: block; color: var(--ink); }
+        .quick small { font-size: 9px; color: var(--muted); }
+        .blue-bg { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+        .purple-bg { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+        .orange-bg { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .green-bg { background: linear-gradient(135deg, #10b981, #34d399); }
+
+        .content-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        @media (max-width: 560px) { .content-grid { grid-template-columns: 1fr; } }
+        .item-card {
+            background: #fff; border: 1px solid var(--line); border-radius: 18px;
+            padding: 16px; box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+        }
+        .item-card h3 { font-size: 14px; margin: 0 0 4px; font-weight: 800; }
+        .item-card p { font-size: 12px; color: var(--muted); margin: 0 0 10px; line-height: 1.7; }
+        .item-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .item-icon {
+            width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+            background: #eff6ff; color: var(--blue); flex-shrink: 0;
+        }
+        .pill {
+            display: inline-block; padding: 3px 9px; border-radius: 999px;
+            background: #eff6ff; color: var(--blue); font-size: 10px; font-weight: 700;
+        }
+        .primary {
+            background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff;
+            border-radius: 12px; padding: 10px 15px; font-size: 12px; font-weight: 800;
+        }
+        .soft {
+            background: #eef2ff; color: #1e40af; border-radius: 12px;
+            padding: 10px 15px; font-size: 12px; font-weight: 700;
+        }
+        .empty {
+            background: #fff; border: 1px dashed #cbd5e1; border-radius: 18px;
+            padding: 26px 14px; text-align: center; color: var(--muted); font-size: 12px;
+        }
+        .empty i { font-size: 24px; color: #94a3b8; display: block; margin-bottom: 8px; }
+
+        /* ===== WhatsApp-Style Advanced Profile Page ===== */
+        .wa-profile-card {
+            background: #fff; border: 1px solid var(--line); border-radius: 24px;
+            overflow: hidden; box-shadow: var(--shadow); margin-bottom: 16px;
+        }
+        .wa-cover {
+            position: relative; height: 145px;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb, #60a5fa);
+            overflow: hidden;
+        }
+        .wa-cover img { width: 100%; height: 100%; object-fit: cover; }
+        .wa-cover-btn {
+            position: absolute; bottom: 10px; left: 12px;
+            background: rgba(15,23,42,0.65); color: #fff;
+            backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 999px;
+            font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 6px;
+        }
+        .wa-avatar-section {
+            display: flex; flex-direction: column; align-items: center;
+            margin-top: -54px; padding: 0 18px 20px; position: relative;
+        }
+        .wa-avatar-ring {
+            position: relative; width: 108px; height: 108px; border-radius: 50%;
+            padding: 4px; background: #fff; box-shadow: 0 8px 24px rgba(15,23,42,0.12);
+        }
+        .wa-avatar-ring img {
+            width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #eff6ff;
+        }
+        .wa-cam-btn {
+            position: absolute; bottom: 2px; right: 2px;
+            width: 34px; height: 34px; border-radius: 50%;
+            background: #10b981; color: #fff; border: 3px solid #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; box-shadow: 0 4px 10px rgba(16,185,129,0.35);
+        }
+        .wa-name { font-size: 20px; font-weight: 900; margin: 10px 0 2px; color: var(--ink); }
+        .wa-bio { font-size: 12px; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+
+        .wa-list-card {
+            background: #fff; border: 1px solid var(--line); border-radius: 20px;
+            overflow: hidden; box-shadow: 0 4px 16px rgba(15,23,42,0.03); margin-bottom: 16px;
+        }
+        .wa-row {
+            display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .wa-row:last-child { border-bottom: 0; }
+        .wa-row i.wa-ico {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            background: #f1f5f9; color: #2563eb; font-size: 15px; flex-shrink: 0;
+        }
+        .wa-row-body { flex: 1; min-width: 0; }
+        .wa-row-label { font-size: 11px; color: var(--muted); font-weight: 700; display: block; }
+        .wa-row-val { font-size: 14px; color: var(--ink); font-weight: 800; word-break: break-word; }
+
+        /* ===== Bottom Navigation ===== */
+        .bottom-nav {
+            position: fixed; z-index: 80; bottom: 10px; left: 50%; transform: translateX(-50%);
+            width: min(94%, 600px); background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(18px); border: 1px solid #e2e8f0; border-radius: 22px;
+            box-shadow: 0 12px 38px rgba(15,23,42,0.12);
+            display: flex; justify-content: space-around; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+        }
+        .nav-item {
+            background: transparent; color: #94a3b8; display: flex; flex-direction: column;
+            align-items: center; gap: 3px; min-width: 54px; font-size: 10px; font-weight: 700; padding: 4px 8px;
+            border-radius: 14px; transition: all 0.2s;
+        }
+        .nav-item i { font-size: 17px; }
+        .nav-item.active { color: var(--blue); background: #eff6ff; font-weight: 900; }
+
+        /* ===== Modals & Toast ===== */
+        .modal-back {
+            display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+            backdrop-filter: blur(6px); z-index: 120; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-back.open { display: flex; }
+        .modal {
+            width: min(100%, 420px); background: #fff; border-radius: 24px;
+            padding: 22px; box-shadow: 0 25px 70px rgba(15,23,42,0.22);
+        }
+        .modal h3 { margin: 0 0 6px; font-size: 18px; font-weight: 900; }
+        .modal p { font-size: 12px; color: var(--muted); margin: 0 0 14px; line-height: 1.6; }
+        .field {
+            width: 100%; padding: 11px 13px; border: 1px solid #cbd5e1; border-radius: 12px;
+            outline: none; margin: 5px 0 12px; background: #f8fafc; color: var(--ink); font-size: 13px;
+        }
+        .field:focus { border-color: var(--blue); background: #fff; }
+        .modal-actions { display: flex; gap: 8px; }
+        .modal-actions button { flex: 1; }
+
+        .toast-box {
+            position: fixed; z-index: 100000; bottom: 88px; left: 50%; transform: translateX(-50%);
+            background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+            font-size: 12px; font-weight: 700; box-shadow: 0 10px 28px rgba(15,23,42,0.25);
+            opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+            max-width: 90%; text-align: center;
+        }
+        .toast-box.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+        /* ===== AI Chat View (Light Mode) ===== */
+        .ai-shell {
+            position: fixed; inset: 0; display: flex; flex-direction: column;
+            background: #f4f7fb; color: #172033; z-index: 10050; direction: rtl;
+        }
+        .ai-prose { color: #172033; font-weight: 600; line-height: 1.9; overflow-wrap: break-word; }
+        .ai-prose strong { font-weight: 900; }
+        .ai-prose ul, .ai-prose ol { padding-right: 1.3rem; }
+        .hidden { display: none !important; }
+    </style>
+
+<!-- أكاديمية الحلقة: مشاركة وأيقونة -->
+<meta name="description" content="أكاديمية الحلقة منصة تعليمية وتربوية لمتابعة الطلاب والدورات والاختبارات لحظياً.
+تضم لوحة أوائل تفاعلية ولوحة تحكم خاصة بالطلبة لمتابعة النقاط والحضور والواجبات.
+تجربة سريعة ومستقرة مع مزامنة فورية لقاعدة البيانات." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="أكاديمية الحلقة" />
+<meta property="og:description" content="أكاديمية الحلقة منصة تعليمية وتربوية لمتابعة الطلاب والدورات والاختبارات لحظياً." />
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/kasvsmabsnsn-cloud/Hdiebdbd@main/halaqa-exact-1798718898/logo.webp" />
+<meta property="og:url" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/halaqa-exact-1798718898/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="أكاديمية الحلقة" />
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/kasvsmabsnsn-cloud/Hdiebdbd@main/halaqa-exact-1798718898/logo.webp" />
+<link rel="icon" type="image/webp" href="https://cdn.jsdelivr.net/gh/kasvsmabsnsn-cloud/Hdiebdbd@main/halaqa-exact-1798718898/logo.webp" />
+<link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/kasvsmabsnsn-cloud/Hdiebdbd@main/halaqa-exact-1798718898/logo.webp" />
+
+</head>
+<body>
+
+    <!-- ===== Top Floating Bar ===== -->
+    <div id="academyTopGlass" aria-hidden="true"></div>
+    <nav id="academyFloatingTools" aria-label="أدوات سريعة">
+        <button class="academy-float-btn" type="button" aria-label="فتح القائمة" onclick="window.toggleSidebar()">
+            <span class="academy-menu-lines"><i></i><i></i></span>
+        </button>
+        <button class="academy-float-btn" type="button" aria-label="الانتقال" onclick="window.returnToAcademyHome()">
+            <span class="material-symbols-outlined academy-double-arrow" aria-hidden="true">double_arrow</span>
+        </button>
+    </nav>
+
+    <!-- ===== Splash Screen ===== -->
+    <div id="salawatSplash" class="salawat-splash">
+        <h1 class="salawat-text">صلي على محمد</h1>
+    </div>
+
+    <!-- ===== Unified Sidebar ===== -->
+    <div id="sidebarOverlay" onclick="if(event.target===this) window.toggleSidebar()">
+        <aside id="sidebarMenu">
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-400 rounded-xl flex items-center justify-center text-white font-black">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <span class="font-black text-base text-slate-900">أكاديمية الحلقة</span>
+                </div>
+                <button onclick="window.toggleSidebar()" class="text-slate-400 hover:text-slate-700 text-xl bg-transparent">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto">
+                <div onclick="window.toggleSidebar(); window.openIntegratedPlatform(); window.showPage('home');" class="sidebar-item">
+                    <div class="icon-box blue"><i class="fa-solid fa-chart-line"></i></div>
+                    <div><span class="font-bold text-sm block">لوحة الطالب</span><span class="text-slate-400 text-[10px]">الإحصائيات والتقدم</span></div>
+                </div>
+                <div onclick="window.toggleSidebar(); window.openIntegratedPlatform(); window.showPage('profile');" class="sidebar-item">
+                    <div class="icon-box green"><i class="fa-solid fa-user"></i></div>
+                    <div><span class="font-bold text-sm block">الملف الشخصي</span><span class="text-slate-400 text-[10px]">تعديل الصورة والبيانات</span></div>
+                </div>
+                <div onclick="window.toggleSidebar(); window.openUnifiedAI();" class="sidebar-item">
+                    <div class="icon-box purple"><i class="fa-solid fa-brain"></i></div>
+                    <div><span class="font-bold text-sm block">المساعد الذكي</span><span class="text-slate-400 text-[10px]">اسأل الذكاء الاصطناعي</span></div>
+                </div>
+                <div onclick="window.toggleSidebar(); window.open('https://wa.me/201146681064', '_blank');" class="sidebar-item">
+                    <div class="icon-box orange"><i class="fa-brands fa-whatsapp"></i></div>
+                    <div><span class="font-bold text-sm block">تواصل معنا</span><span class="text-slate-400 text-[10px]">الدعم الفني وطلب الأكواد</span></div>
+                </div>
+                <div onclick="window.toggleSidebar(); window.logoutLocal();" class="sidebar-item">
+                    <div class="icon-box red"><i class="fa-solid fa-right-from-bracket"></i></div>
+                    <div><span class="font-bold text-sm block">تسجيل الخروج</span><span class="text-slate-400 text-[10px]">من هذا الجهاز</span></div>
+                </div>
+            </div>
+            <div class="pt-4 border-t border-slate-100 text-center">
+                <p class="text-[10px] text-slate-400 font-bold tracking-wider">أكاديمية الحلقة v3.0</p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ===== 1. HOME / LANDING VIEW ===== -->
+    <div id="app-root" class="min-h-screen flex flex-col justify-between pt-20 pb-8 px-4">
+        <div class="text-center max-w-4xl mx-auto w-full">
+            <img src="/Picsart_26-12-30_18-12-22-899.png"
+                 alt="أكاديمية الحلقة"
+                 style="width:100%; max-width:var(--hero-logo-width); height:auto; object-fit:contain; margin:var(--hero-logo-offset-y) auto 6px; display:block;"
+                 onerror="this.style.display='none'; document.getElementById('heroFallbackTitle').style.display='block';" />
+            <h1 id="heroFallbackTitle" style="display:none;" class="text-3xl font-black text-slate-900 mt-4 mb-6">أكاديمية الحلقة</h1>
+
+            <div style="margin-top:var(--home-image-to-leaderboard);">
+                <h3 class="text-slate-400 text-xs font-bold tracking-widest mb-3">أول عشر مراكز على مستوى الأكاديمية</h3>
+                <div class="leaderboard-viewport">
+                    <div class="leaderboard-track" id="leaderboardCards"></div>
+                </div>
+            </div>
+
+            <div class="cta-buttons-wrap">
+                <button type="button" class="cta-btn cta-btn--ai" onclick="window.openUnifiedAI()">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>الذكاء الاصطناعي</span>
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                </button>
+                <button type="button" class="cta-btn cta-btn--payment" onclick="window.openIntegratedPlatform()">
+                    <i class="fa-solid fa-rocket text-blue-600"></i>
+                    <span>المتابعة الآن</span>
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                </button>
+            </div>
+        </div>
+        <footer class="text-center mt-10 pt-6 border-t border-slate-200/70">
+            <p class="text-xs font-bold text-slate-400">أكاديمية الحلقة — جميع الحقوق محفوظة © 2026</p>
+        </footer>
+    </div>
+
+    <!-- ===== 2. INTEGRATED PLATFORM ===== -->
+    <div id="integrated-platform" style="display:none;">
+        <div class="app-shell">
+            <div class="topbar-status">
+                <div>
+                    <h1 id="welcomeTitle" class="text-xl font-black text-slate-900 m-0">أهلاً بك</h1>
+                    <p id="welcomeSub" class="text-xs text-slate-500 m-0">ملخص أدائك وتقدمك المباشر</p>
+                </div>
+                <div class="connection">
+                    <span class="dot" id="netDot"></span>
+                    <span id="netText">وضع محلي</span>
+                </div>
+            </div>
+
+            <!-- ===== HOME TAB (WITH LIVE ANALYTICS CARD) ===== -->
+            <section id="homePage" class="page active">
+                <div class="analytics-section-title">
+                    <span><i class="fa-solid fa-chart-line text-blue-600 ml-1"></i> التحليل البياني المباشر (تقدم الطالب)</span>
+                    <span class="en-tag">LIVE ANALYTICS</span>
+                </div>
+
+                <div class="analytics-card">
+                    <div class="analytics-grid">
+                        <!-- Area / Line Chart -->
+                        <div class="analytics-chart-box">
+                            <div class="analytics-chart-header">
+                                <h3>منحنى الأداء والنشاط</h3>
+                                <span class="analytics-badge" id="chartBadge">آخر 5 اختبارات</span>
+                            </div>
+                            <svg id="activityChartSvg" viewBox="0 0 320 120" class="w-full h-auto" aria-label="منحنى نشاط الطالب">
+                                <defs>
+                                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.32" />
+                                        <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.02" />
+                                    </linearGradient>
+                                </defs>
+                                <line x1="16" y1="20" x2="304" y2="20" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1" />
+                                <line x1="16" y1="55" x2="304" y2="55" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1" />
+                                <line x1="16" y1="90" x2="304" y2="90" stroke="#e2e8f0" stroke-width="1" />
+                                <path id="chartAreaPath" d="" fill="url(#areaGrad)" />
+                                <path id="chartLinePath" d="" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                                <g id="chartPoints"></g>
+                            </svg>
+                            <div class="flex justify-between text-[10px] font-bold text-slate-400 px-2 mt-1">
+                                <span>البداية</span><span>النشاط</span><span>الاختبارات</span><span>الحضور</span><span>الحالي</span>
+                            </div>
+                        </div>
+
+                        <!-- Circular Progress Gauge -->
+                        <div class="analytics-gauge-box">
+                            <div class="gauge-wrap">
+                                <svg viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="42" fill="none" stroke="#e2e8f0" stroke-width="9" />
+                                    <circle id="gaugeArc" cx="50" cy="50" r="42" fill="none" stroke="#10b981" stroke-width="9"
+                                            stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89"
+                                            style="transition: stroke-dashoffset 0.7s ease;" />
+                                </svg>
+                                <div class="gauge-center">
+                                    <span class="gauge-pct" id="progressText">0%</span>
+                                    <span class="gauge-sub">نشط</span>
+                                </div>
+                            </div>
+                            <div class="gauge-caption" id="gaugeCaption">مكتمل: 0 من 0</div>
+                        </div>
+                    </div>
+
+                    <!-- 4 Mini KPI Cards -->
+                    <div class="kpi-row">
+                        <div class="kpi-mini kpi-blue">
+                            <strong id="kpiTotalCourses">0</strong>
+                            <span>كل الدورات</span>
+                        </div>
+                        <div class="kpi-mini kpi-green">
+                            <strong id="kpiExamsCount">0</strong>
+                            <span>الاختبارات</span>
+                        </div>
+                        <div class="kpi-mini kpi-red">
+                            <strong id="kpiAttendance">0%</strong>
+                            <span>الحضور</span>
+                        </div>
+                        <div class="kpi-mini kpi-amber">
+                            <strong id="kpiPoints">0</strong>
+                            <span>النقاط</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-head">
+                    <h2>الوصول السريع</h2>
+                    <button onclick="showPage('courses')">عرض الكل</button>
+                </div>
+                <div class="quick-grid">
+                    <button class="quick" onclick="showPage('courses')"><span class="quick-icon blue-bg"><i class="fa-solid fa-book"></i></span><b>الدورات</b><small>محتوى تعليمي</small></button>
+                    <button class="quick" onclick="showPage('exams')"><span class="quick-icon purple-bg"><i class="fa-solid fa-file-circle-check"></i></span><b>الاختبارات</b><small>قيّم مستواك</small></button>
+                    <button class="quick" onclick="showPage('attendance')"><span class="quick-icon green-bg"><i class="fa-solid fa-calendar-days"></i></span><b>الحضور</b><small>سجل المتابعة</small></button>
+                    <button class="quick" onclick="showPage('notifications')"><span class="quick-icon orange-bg"><i class="fa-solid fa-bell"></i></span><b>التنبيهات</b><small>آخر المستجدات</small></button>
+                </div>
+
+                <div class="section-head">
+                    <h2>الدورات المتاحة</h2>
+                    <button onclick="showPage('courses')">كل الدورات</button>
+                </div>
+                <div id="homeCourses" class="content-grid">
+                    <div class="empty" style="grid-column:1/-1"><i class="fa-solid fa-book-open"></i>لا توجد دورات منشورة حالياً.</div>
+                </div>
+            </section>
+
+            <!-- ===== COURSES TAB ===== -->
+            <section id="coursesPage" class="page">
+                <h2 class="text-xl font-black mb-1">الدورات التعليمية</h2>
+                <p class="text-xs text-slate-500 mb-4">تابع الدورات والمحتوى التعليمي الخاص بك.</p>
+                <div id="coursesList" class="content-grid">
+                    <div class="empty" style="grid-column:1/-1">لا توجد دورات متاحة حالياً.</div>
+                </div>
+            </section>
+
+            <!-- ===== EXAMS TAB ===== -->
+            <section id="examsPage" class="page">
+                <h2 class="text-xl font-black mb-1">الاختبارات</h2>
+                <p class="text-xs text-slate-500 mb-4">اختباراتك ونتائجك المسجلة.</p>
+                <div id="examsList" class="content-grid">
+                    <div class="empty" style="grid-column:1/-1">لا توجد اختبارات منشورة حالياً.</div>
+                </div>
+            </section>
+
+            <!-- ===== ATTENDANCE TAB ===== -->
+            <section id="attendancePage" class="page">
+                <h2 class="text-xl font-black mb-1">الحضور والمتابعة</h2>
+                <p class="text-xs text-slate-500 mb-4">سجل حضورك ومتابعة اللقاءات.</p>
+                <div class="item-card">
+                    <div class="item-top">
+                        <span class="item-icon"><i class="fa-solid fa-calendar-check"></i></span>
+                        <div>
+                            <h3>ملخص الحضور</h3>
+                            <p id="attendanceSummary" class="m-0">لا توجد سجلات حضور مسجلة بعد.</p>
+                        </div>
+                    </div>
+                    <div id="attendanceList"></div>
+                </div>
+            </section>
+
+            <!-- ===== NOTIFICATIONS TAB ===== -->
+            <section id="notificationsPage" class="page">
+                <h2 class="text-xl font-black mb-1">التنبيهات والإشعارات</h2>
+                <p class="text-xs text-slate-500 mb-4">كل جديد يخص حسابك والمنصة.</p>
+                <div id="notificationsList" class="content-grid">
+                    <div class="empty" style="grid-column:1/-1">لا توجد تنبيهات حالياً.</div>
+                </div>
+            </section>
+
+            <!-- ===== WHATSAPP-STYLE ADVANCED PROFILE TAB ===== -->
+            <section id="profilePage" class="page">
+                <div class="wa-profile-card">
+                    <div class="wa-cover">
+                        <img id="profileCoverImg" src="" alt="" hidden />
+                        <button type="button" class="wa-cover-btn" onclick="document.getElementById('coverFileInput').click()">
+                            <i class="fa-solid fa-camera"></i> تغيير الغلاف
+                        </button>
+                        <input type="file" id="coverFileInput" accept="image/*" hidden />
+                    </div>
+                    <div class="wa-avatar-section">
+                        <div class="wa-avatar-ring">
+                            <img id="profileAvatarImg" src="https://ui-avatars.com/api/?name=طالب&background=eff6ff&color=2563eb&size=200" alt="صورة الطالب" />
+                            <button type="button" class="wa-cam-btn" title="رفع صورة من الهاتف" onclick="document.getElementById('avatarFileInput').click()">
+                                <i class="fa-solid fa-camera"></i>
+                            </button>
+                            <input type="file" id="avatarFileInput" accept="image/*" hidden />
+                        </div>
+                        <h2 class="wa-name" id="profileDisplayName">ضيف الأكاديمية</h2>
+                        <p class="wa-bio" id="profileDisplayGroup">طالب في أكاديمية الحلقة</p>
+                        <button class="soft" onclick="openProfileEditor()"><i class="fa-solid fa-pen ml-1"></i> تعديل البيانات</button>
+                    </div>
+                </div>
+
+                <!-- Advanced Student Stats Grid -->
+                <div class="kpi-row" style="margin-bottom:16px;">
+                    <div class="kpi-mini kpi-blue">
+                        <strong id="profExamsCount">0</strong>
+                        <span>الاختبارات</span>
+                    </div>
+                    <div class="kpi-mini kpi-green">
+                        <strong id="profAvgScore">0%</strong>
+                        <span>متوسط النتيجة</span>
+                    </div>
+                    <div class="kpi-mini kpi-amber">
+                        <strong id="profTotalPoints">0</strong>
+                        <span>إجمالي النقاط</span>
+                    </div>
+                    <div class="kpi-mini kpi-red">
+                        <strong id="profAttendance">0%</strong>
+                        <span>نسبة الحضور</span>
+                    </div>
+                </div>
+
+                <!-- WhatsApp-style Info Rows -->
+                <div class="wa-list-card">
+                    <div class="wa-row">
+                        <i class="fa-solid fa-user wa-ico"></i>
+                        <div class="wa-row-body">
+                            <span class="wa-row-label">الاسم</span>
+                            <span class="wa-row-val" id="waNameVal">ضيف الأكاديمية</span>
+                        </div>
+                    </div>
+                    <div class="wa-row">
+                        <i class="fa-solid fa-circle-info wa-ico"></i>
+                        <div class="wa-row-body">
+                            <span class="wa-row-label">نبذة / الحالة</span>
+                            <span class="wa-row-val" id="waBioVal">مستمر في التعلم والتفوق 🚀</span>
+                        </div>
+                    </div>
+                    <div class="wa-row">
+                        <i class="fa-solid fa-layer-group wa-ico"></i>
+                        <div class="wa-row-body">
+                            <span class="wa-row-label">المجموعة / الصف</span>
+                            <span class="wa-row-val" id="waGroupVal">طالب الحلقة</span>
+                        </div>
+                    </div>
+                    <div class="wa-row">
+                        <i class="fa-solid fa-phone wa-ico"></i>
+                        <div class="wa-row-body">
+                            <span class="wa-row-label">رقم الهاتف</span>
+                            <span class="wa-row-val" id="waPhoneVal" dir="ltr">غير مسجل</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="primary w-full" style="padding:13px;" onclick="document.getElementById('loginModal').classList.add('open')">
+                    <i class="fa-solid fa-key ml-1"></i> ربط الحساب بكود الطالب
+                </button>
+            </section>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home" onclick="showPage('home')"><i class="fa-solid fa-chart-simple"></i>الرئيسية</button>
+            <button class="nav-item" data-page="courses" onclick="showPage('courses')"><i class="fa-solid fa-book-open"></i>الدورات</button>
+            <button class="nav-item" data-page="exams" onclick="showPage('exams')"><i class="fa-solid fa-clipboard-check"></i>الاختبارات</button>
+            <button class="nav-item" data-page="attendance" onclick="showPage('attendance')"><i class="fa-solid fa-calendar-check"></i>الحضور</button>
+            <button class="nav-item" data-page="profile" onclick="showPage('profile')"><i class="fa-regular fa-user"></i>حسابي</button>
+        </nav>
+    </div>
+
+    <!-- ===== 3. AI CHAT OVERLAY (Light Mode) ===== -->
+    <div id="aiChatOverlay" class="ai-shell hidden">
+        <div class="flex items-center justify-between px-4 h-16 bg-white/90 backdrop-blur border-b border-slate-200">
+            <div class="flex items-center gap-2 font-black text-slate-900">
+                <i class="fa-solid fa-brain text-blue-600"></i>
+                <span>مساعد أكاديمية الحلقة</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="window.aiChatClear()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold">مسح</button>
+                <button onclick="window.closeUnifiedAI()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">رجوع</button>
+            </div>
+        </div>
+        <main id="aiChatMessages" class="flex-1 overflow-y-auto px-4 py-6 max-w-3xl w-full mx-auto space-y-4"></main>
+        <div class="p-3 bg-white border-t border-slate-200">
+            <div class="max-w-3xl mx-auto flex items-end gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2">
+                <textarea id="aiChatInput" rows="1" placeholder="اكتب سؤالك هنا..." class="flex-1 bg-transparent border-0 outline-none resize-none text-sm p-2 max-h-32"></textarea>
+                <button id="aiChatSendBtn" onclick="window.aiChatSend()" class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-arrow-up"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Profile Edit Modal ===== -->
+    <div class="modal-back" id="profileModal" onclick="if(event.target===this) closeProfileEditor()">
+        <div class="modal">
+            <h3>تعديل الملف الشخصي</h3>
+            <p>يمكنك تعديل اسمك وحالتك، ولرفع الصور استخدم أيقونة الكاميرا مباشرة من الهاتف.</p>
+            <label class="text-xs font-bold text-slate-600">الاسم</label>
+            <input class="field" id="editName" placeholder="اسم الطالب" />
+            <label class="text-xs font-bold text-slate-600">النبذة / الحالة</label>
+            <input class="field" id="editBio" placeholder="مستمر في التعلم والتفوق 🚀" />
+            <label class="text-xs font-bold text-slate-600">المجموعة / الصف</label>
+            <input class="field" id="editGroup" placeholder="مجموعة الحلقة" />
+            <label class="text-xs font-bold text-slate-600">رقم الهاتف</label>
+            <input class="field" id="editPhone" placeholder="01xxxxxxxxx" dir="ltr" />
+            <div class="modal-actions">
+                <button class="soft" onclick="closeProfileEditor()">إلغاء</button>
+                <button class="primary" onclick="saveProfile()">حفظ البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Access Code Login Modal ===== -->
+    <div class="modal-back" id="loginModal" onclick="if(event.target===this) this.classList.remove('open')">
+        <div class="modal">
+            <h3>الدخول بكود الطالب</h3>
+            <p>أدخل كود الطالب المرتبط بسجله في Firebase لمزامنة التقدم والاختبارات.</p>
+            <input class="field" id="accessCode" placeholder="كود الطالب" autocomplete="off" dir="ltr" />
+            <div class="modal-actions">
+                <button class="soft" onclick="document.getElementById('loginModal').classList.remove('open')">لاحقاً</button>
+                <button class="primary" onclick="loginByCode()">متابعة</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-box" id="toastBox"></div>
+
+    <script>
+        /* =====================================================================
+           إعدادات Firebase — أضف بيانات مشروعك هنا للمزامنة السحابية
+           ===================================================================== */
+        const FIREBASE_CONFIG = {
+            apiKey: "ADD_API_KEY_HERE",
+            authDomain: "ADD_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://ADD_PROJECT_ID-default-rtdb.firebaseio.com",
+            projectId: "ADD_PROJECT_ID",
+            storageBucket: "ADD_PROJECT_ID.appspot.com",
+            messagingSenderId: "ADD_SENDER_ID",
+            appId: "ADD_APP_ID"
+        };
+
+        const DB_PATHS = {
+            accessCodes: 'accessCodes',
+            users: 'users',
+            courses: 'courses',
+            quizzes: 'quizzes',
+            attendance: 'attendance',
+            progress: 'userProgress',
+            notifications: 'notifications',
+            leaderboard: 'leaderboard_v2'
+        };
+
+        const NG_BRIDGE_URL = 'https://tell-separation-rid-endless.trycloudflare.com/api/chat';
+        const AI_STORAGE_KEY = 'halaqa_ai_chat_v2';
+        const PROFILE_STORAGE_KEY = 'halaqa_profile_v2';
+
+        let db = null;
+        let currentUserId = localStorage.getItem('halaqa_user_id') || '';
+        let currentUser = loadLocalProfile();
+        let allCourses = [];
+        let allExams = [];
+        let attendanceRecords = [];
+        let aiMessages = loadAIChat();
+        let aiLoading = false;
+
+        const $ = id => document.getElementById(id);
+
+        function escapeHtml(v) {
+            return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        }
+
+        function toast(msg, ms = 2500) {
+            const el = $('toastBox');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+        }
+
+        /* ===== Splash Screen ===== */
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const s = $('salawatSplash');
+                if (s) { s.classList.add('hidden'); setTimeout(() => s.remove(), 450); }
+            }, 900);
+        });
+
+        /* ===== Firebase Init ===== */
+        function firebaseReady() {
+            return typeof firebase !== 'undefined' &&
+                   FIREBASE_CONFIG.apiKey !== 'ADD_API_KEY_HERE' &&
+                   FIREBASE_CONFIG.projectId !== 'ADD_PROJECT_ID';
+        }
+
+        function initFirebase() {
+            if (!firebaseReady()) {
+                setNetwork(false, 'وضع محلي (أضف Firebase)');
+                return false;
+            }
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+                db = firebase.database();
+                setNetwork(true, 'متصل بقاعدة البيانات');
+                return true;
+            } catch (e) {
+                console.error(e);
+                setNetwork(false, 'تعذر الاتصال بـ Firebase');
+                return false;
+            }
+        }
+
+        function setNetwork(ok, text) {
+            const dot = $('netDot'), txt = $('netText');
+            if (dot) dot.classList.toggle('ok', ok);
+            if (txt) txt.textContent = text;
+        }
+
+        /* ===== Local Profile Storage ===== */
+        function loadLocalProfile() {
+            try {
+                return JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || '{}') || {};
+            } catch { return {}; }
+        }
+        function saveLocalProfile(data) {
+            try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(data)); } catch {}
+        }
+
+        /* ===== Phone Image Upload (Base64 Compression) ===== */
+        function handleImageUpload(fileInputId, targetKey, maxWidth = 520) {
+            const input = $(fileInputId);
+            if (!input) return;
+            input.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                if (!file.type.startsWith('image/')) {
+                    toast('⚠️ يرجى اختيار صورة صالحة');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = async () => {
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+                        currentUser[targetKey] = dataUrl;
+                        saveLocalProfile(currentUser);
+                        renderProfile();
+                        if (db && currentUserId) {
+                            try {
+                                await db.ref(DB_PATHS.users + '/' + currentUserId + '/' + targetKey).set(dataUrl);
+                                toast('✅ تم رفع الصورة وحفظها بنجاح');
+                            } catch {
+                                toast('✅ تم تحديث الصورة محلياً');
+                            }
+                        } else {
+                            toast('✅ تم رفع الصورة من الهاتف بنجاح');
+                        }
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+                input.value = '';
+            });
+        }
+
+        /* ===== Render Profile & Advanced Stats ===== */
+        function renderProfile() {
+            const name = currentUser.name || 'ضيف الأكاديمية';
+            const group = currentUser.group || 'طالب الحلقة';
+            const bio = currentUser.bio || 'مستمر في التعلم والتفوق 🚀';
+            const phone = currentUser.phone || 'غير مسجل';
+            const avatar = currentUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=eff6ff&color=2563eb&size=200`;
+
+            $('welcomeTitle').textContent = 'أهلاً ' + name;
+            $('profileDisplayName').textContent = name;
+            $('profileDisplayGroup').textContent = group;
+            $('profileAvatarImg').src = avatar;
+            $('waNameVal').textContent = name;
+            $('waBioVal').textContent = bio;
+            $('waGroupVal').textContent = group;
+            $('waPhoneVal').textContent = phone;
+
+            const coverImg = $('profileCoverImg');
+            if (currentUser.cover) {
+                coverImg.src = currentUser.cover;
+                coverImg.hidden = false;
+            } else {
+                coverImg.hidden = true;
+            }
+
+            // Stats
+            const examsCount = Number(currentUser.examsCount || allExams.length || 0);
+            const points = Number(currentUser.totalPoints || 0);
+            const pct = Math.max(0, Math.min(100, Number(currentUser.progress || currentUser.percentage || 0)));
+            const attPresent = attendanceRecords.filter(x => x.present === true || x.status === 'present').length;
+            const attPct = attendanceRecords.length ? Math.round((attPresent / attendanceRecords.length) * 100) : Number(currentUser.attendancePct || 0);
+
+            $('profExamsCount').textContent = examsCount;
+            $('profAvgScore').textContent = pct + '%';
+            $('profTotalPoints').textContent = points;
+            $('profAttendance').textContent = attPct + '%';
+
+            // Update Analytics Card
+            updateAnalyticsCard({
+                totalCourses: allCourses.length,
+                examsCount,
+                attendancePct: attPct,
+                points,
+                progressPct: pct
+            });
+        }
+
+        /* ===== Live Analytics Card (Gauge + Area Chart) ===== */
+        function updateAnalyticsCard({ totalCourses, examsCount, attendancePct, points, progressPct }) {
+            $('kpiTotalCourses').textContent = totalCourses;
+            $('kpiExamsCount').textContent = examsCount;
+            $('kpiAttendance').textContent = attendancePct + '%';
+            $('kpiPoints').textContent = points;
+            $('progressText').textContent = progressPct + '%';
+            $('gaugeCaption').textContent = `مكتمل: ${examsCount} اختبار · ${points} نقطة`;
+
+            // Circular gauge (r = 42 => circumference ≈ 263.89)
+            const C = 263.89;
+            const offset = C - (C * Math.max(0, Math.min(100, progressPct))) / 100;
+            const arc = $('gaugeArc');
+            if (arc) arc.style.strokeDashoffset = offset;
+
+            // Smooth line/area chart points
+            const values = Array.isArray(currentUser.activityHistory) && currentUser.activityHistory.length >= 2
+                ? currentUser.activityHistory.slice(-5)
+                : [
+                    Math.max(10, Math.round(progressPct * 0.4)),
+                    Math.max(18, Math.round(progressPct * 0.65)),
+                    Math.max(12, Math.round(progressPct * 0.5)),
+                    Math.max(25, Math.round(attendancePct * 0.8)),
+                    Math.max(15, progressPct)
+                ];
+
+            const W = 320, H = 92, padX = 22, topY = 16;
+            const stepX = (W - padX * 2) / (values.length - 1);
+            const coords = values.map((v, i) => {
+                const x = padX + i * stepX;
+                const y = topY + (1 - Math.max(0, Math.min(100, v)) / 100) * (H - topY);
+                return [x, y];
+            });
+
+            let lineD = `M ${coords[0][0]} ${coords[0][1]}`;
+            for (let i = 1; i < coords.length; i++) {
+                const [px, py] = coords[i - 1];
+                const [cx, cy] = coords[i];
+                const mx = (px + cx) / 2;
+                lineD += ` C ${mx} ${py}, ${mx} ${cy}, ${cx} ${cy}`;
+            }
+            const areaD = `${lineD} L ${coords[coords.length - 1][0]} ${H} L ${coords[0][0]} ${H} Z`;
+
+            $('chartLinePath').setAttribute('d', lineD);
+            $('chartAreaPath').setAttribute('d', areaD);
+            $('chartPoints').innerHTML = coords.map(([x, y]) =>
+                `<circle cx="${x}" cy="${y}" r="4.5" fill="#ffffff" stroke="#3b82f6" stroke-width="2.5" />`
+            ).join('');
+        }
+
+        /* ===== Edit Profile Modal ===== */
+        window.openProfileEditor = function() {
+            $('editName').value = currentUser.name || '';
+            $('editBio').value = currentUser.bio || '';
+            $('editGroup').value = currentUser.group || '';
+            $('editPhone').value = currentUser.phone || '';
+            $('profileModal').classList.add('open');
+        };
+        window.closeProfileEditor = function() { $('profileModal').classList.remove('open'); };
+        window.saveProfile = async function() {
+            currentUser = {
+                ...currentUser,
+                name: $('editName').value.trim() || 'ضيف الأكاديمية',
+                bio: $('editBio').value.trim() || 'مستمر في التعلم والتفوق 🚀',
+                group: $('editGroup').value.trim() || 'طالب الحلقة',
+                phone: $('editPhone').value.trim()
+            };
+            saveLocalProfile(currentUser);
+            renderProfile();
+            closeProfileEditor();
+            if (db && currentUserId) {
+                try {
+                    await db.ref(DB_PATHS.users + '/' + currentUserId).update(currentUser);
+                    toast('✅ تم حفظ البيانات في Firebase');
+                } catch { toast('⚠️ حُفظت محلياً، تعذر الحفظ سحابياً'); }
+            } else {
+                toast('✅ تم حفظ البيانات بنجاح');
+            }
+        };
+
+        /* ===== Navigation ===== */
+        window.toggleSidebar = function() {
+            $('sidebarOverlay').classList.toggle('open');
+        };
+        window.showPage = function(name) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = $(name + 'Page');
+            if (target) target.classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === name));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        window.openIntegratedPlatform = function() {
+            $('app-root').style.display = 'none';
+            $('integrated-platform').style.display = 'block';
+            renderProfile();
+            window.scrollTo(0, 0);
+        };
+        window.returnToAcademyHome = function() {
+            $('integrated-platform').style.display = 'none';
+            $('aiChatOverlay').classList.add('hidden');
+            $('app-root').style.display = 'flex';
+            window.scrollTo(0, 0);
+        };
+
+        /* ===== Leaderboard ===== */
+        const defaultLeaders = ['أحمد محمود','سارة علي','محمد خالد','فاطمة عمر','يوسف حسن','مريم أحمد','عمر خالد','نورهان سيد'];
+        function renderLeaderboard(users) {
+            const track = $('leaderboardCards');
+            if (!track) return;
+            const list = (users && users.length) ? users : defaultLeaders.map((n, i) => ({ name: n, totalPoints: (10 - i) * 15, examsCount: 3 }));
+            const cards = list.slice(0, 10).map((u, idx) => `
+                <div class="leaderboard-card">
+                    <div class="w-11 h-11 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-black text-sm mb-2">
+                        #${idx + 1}
+                    </div>
+                    <div class="text-xs font-black text-slate-800 truncate w-full">${escapeHtml(u.name || 'طالب')}</div>
+                    <div class="text-[10px] font-bold text-slate-500 mt-1">⭐ ${u.totalPoints || 0} · 📝 ${u.examsCount || 0}</div>
+                </div>
+            `).join('');
+            track.innerHTML = cards + cards;
+        }
+
+        /* ===== AI Chat ===== */
+        function loadAIChat() {
+            try { return JSON.parse(localStorage.getItem(AI_STORAGE_KEY) || '[]'); } catch { return []; }
+        }
+        function saveAIChat() {
+            try { localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiMessages.slice(-40))); } catch {}
+        }
+        function renderAIChatMessages() {
+            const box = $('aiChatMessages');
+            if (!box) return;
+            if (!aiMessages.length) {
+                box.innerHTML = `<div class="text-center text-slate-400 py-16 font-bold">مرحباً بك في مساعد أكاديمية الحلقة 👋<br/><span class="text-xs font-normal">اكتب سؤالك بالأسفل وسأساعدك فوراً.</span></div>`;
+                return;
+            }
+            box.innerHTML = aiMessages.map(m => {
+                if (m.role === 'user') {
+                    return `<div class="flex justify-end"><div class="bg-blue-600 text-white rounded-2xl rounded-tl-sm px-4 py-2.5 max-w-[85%] text-sm font-bold">${escapeHtml(m.text)}</div></div>`;
+                }
+                const html = (typeof marked !== 'undefined') ? marked.parse(m.text || '') : escapeHtml(m.text || '');
+                return `<div class="flex justify-start"><div class="bg-white border border-slate-200 rounded-2xl rounded-tr-sm px-4 py-3 max-w-[90%] text-sm ai-prose">${html}</div></div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+        window.openUnifiedAI = function() {
+            $('aiChatOverlay').classList.remove('hidden');
+            renderAIChatMessages();
+        };
+        window.closeUnifiedAI = function() {
+            $('aiChatOverlay').classList.add('hidden');
+        };
+        window.aiChatClear = function() {
+            if (!confirm('هل تريد مسح المحادثة؟')) return;
+            aiMessages = [];
+            saveAIChat();
+            renderAIChatMessages();
+        };
+        window.aiChatSend = async function() {
+            const input = $('aiChatInput');
+            const text = input.value.trim();
+            if (!text || aiLoading) return;
+            aiMessages.push({ role: 'user', text });
+            saveAIChat();
+            input.value = '';
+            aiLoading = true;
+            renderAIChatMessages();
+            try {
+                const res = await fetch(NG_BRIDGE_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: text })
+                });
+                const data = await res.json().catch(() => ({}));
+                aiMessages.push({ role: 'model', text: data.answer || data.error || 'تعذر الحصول على إجابة حالياً.' });
+            } catch {
+                aiMessages.push({ role: 'model', text: '⚠️ تعذر الاتصال بالخادم حالياً.' });
+            } finally {
+                aiLoading = false;
+                saveAIChat();
+                renderAIChatMessages();
+            }
+        };
+
+        /* ===== Firebase Login & Data Loading ===== */
+        window.loginByCode = async function() {
+            const code = $('accessCode').value.trim();
+            if (!code) return toast('⚠️ اكتب كود الطالب أولاً');
+            if (!db) return toast('⚠️ أضف إعدادات Firebase أولاً');
+            try {
+                const snap = await db.ref(DB_PATHS.accessCodes + '/' + code).once('value');
+                const rec = snap.val();
+                if (!rec || !rec.userId) return toast('❌ الكود غير صحيح');
+                currentUserId = String(rec.userId);
+                localStorage.setItem('halaqa_user_id', currentUserId);
+                $('loginModal').classList.remove('open');
+                loadFirebaseData();
+                toast('✅ تم ربط الحساب بنجاح');
+            } catch { toast('❌ تعذر التحقق من الكود'); }
+        };
+
+        window.logoutLocal = function() {
+            localStorage.removeItem('halaqa_user_id');
+            currentUserId = '';
+            currentUser = {};
+            saveLocalProfile({});
+            renderProfile();
+            toast('تم تسجيل الخروج من هذا الجهاز');
+        };
+
+        function toArray(obj) {
+            return obj ? Object.entries(obj).map(([id, v]) => ({ id, ...(v || {}) })) : [];
+        }
+
+        function renderCourses() {
+            const html = allCourses.map(c => `
+                <article class="item-card">
+                    <div class="item-top">
+                        <span class="item-icon"><i class="fa-solid fa-book-open"></i></span>
+                        <div><h3>${escapeHtml(c.title || 'دورة تعليمية')}</h3><span class="pill">${c.status === 'completed' ? 'مكتملة' : 'متاحة'}</span></div>
+                    </div>
+                    <p>${escapeHtml(c.description || '')}</p>
+                </article>
+            `).join('') || '<div class="empty" style="grid-column:1/-1"><i class="fa-solid fa-book-open"></i>لا توجد دورات منشورة حالياً.</div>';
+            $('coursesList').innerHTML = html;
+            $('homeCourses').innerHTML = allCourses.slice(0, 2).map(c => `
+                <article class="item-card"><h3>${escapeHtml(c.title || 'دورة')}</h3><p>${escapeHtml(c.description || '')}</p></article>
+            `).join('') || '<div class="empty" style="grid-column:1/-1">لا توجد دورات منشورة حالياً.</div>';
+        }
+
+        function loadFirebaseData() {
+            if (!db) return;
+            db.ref(DB_PATHS.courses).on('value', s => { allCourses = toArray(s.val()); renderCourses(); renderProfile(); });
+            db.ref(DB_PATHS.quizzes).on('value', s => {
+                allExams = toArray(s.val());
+                $('examsList').innerHTML = allExams.map(q => `<article class="item-card"><h3>${escapeHtml(q.title || 'اختبار')}</h3><p>${escapeHtml(q.description || '')}</p></article>`).join('') || '<div class="empty" style="grid-column:1/-1">لا توجد اختبارات منشورة حالياً.</div>';
+                renderProfile();
+            });
+            if (currentUserId) {
+                db.ref(DB_PATHS.users + '/' + currentUserId).on('value', s => {
+                    if (s.val()) { currentUser = { ...currentUser, ...s.val() }; saveLocalProfile(currentUser); renderProfile(); }
+                });
+                db.ref(DB_PATHS.attendance + '/' + currentUserId).on('value', s => {
+                    attendanceRecords = toArray(s.val());
+                    renderProfile();
+                });
+            }
+            db.ref(DB_PATHS.leaderboard).on('value', s => {
+                const users = toArray(s.val()).sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+                renderLeaderboard(users);
+            });
+        }
+
+        /* ===== Boot ===== */
+        handleImageUpload('avatarFileInput', 'avatar', 400);
+        handleImageUpload('coverFileInput', 'cover', 900);
+        renderLeaderboard([]);
+        renderProfile();
+        if (initFirebase()) loadFirebaseData();
+
+        const aiInput = $('aiChatInput');
+        if (aiInput) {
+            aiInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.aiChatSend(); }
+            });
+        }
+    </script>
+
+<div id="studentPortalBar" style="position:sticky;bottom:12px;z-index:9999;max-width:920px;margin:18px auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(148,163,184,.25);border-radius:20px;padding:14px 16px;font-family:'Cairo',sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.28)" dir="rtl">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+    <strong style="font-size:14px">لوحة تحكم الطالب</strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="stCodeLookup" placeholder="أدخل كود الطالب..." style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:12px;padding:7px 12px;font-size:12px;width:170px" />
+      <button onclick="loadStudentPortal()" style="background:#10b981;color:#fff;border:0;border-radius:12px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer">دخول الطالب</button>
+      <a href="./teacher.html" style="background:#3b82f6;color:#fff;text-decoration:none;border-radius:12px;padding:7px 12px;font-size:12px;font-weight:800">لوحة المعلم</a>
+    </div>
+  </div>
+  <div id="stPortalResult" style="margin-top:10px;font-size:12px;color:#cbd5e1;display:none"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script>
+(function(){
+  if(!firebase.apps.length){
+    firebase.initializeApp({
+      apiKey:"AIzaSyByhmK6nbALJD6TuINhN22o8TebNudpigk",
+      authDomain:"omar-abdel-tawab-saleh.firebaseapp.com",
+      databaseURL:"https://omar-abdel-tawab-saleh-default-rtdb.firebaseio.com",
+      projectId:"omar-abdel-tawab-saleh"
+    });
+  }
+  const db = firebase.database();
+  window.loadStudentPortal = function(){
+    const code = (document.getElementById('stCodeLookup').value||'').trim();
+    const box = document.getElementById('stPortalResult');
+    if(!code){ box.style.display='block'; box.textContent='اكتب كود الطالب أولاً.'; return; }
+    box.style.display='block'; box.textContent='جاري جلب بيانات الطالب...';
+    db.ref('leaderboard_v2/' + code).once('value', snap => {
+      const v = snap.val();
+      if(!v){ box.textContent='لم يتم العثور على طالب بهذا الكود.'; return; }
+      box.innerHTML = 'الاسم: <b>' + (v.name||code) + '</b> • النقاط: <b>' + (v.totalPoints||0) + '</b> • الاختبارات: <b>' + (v.examsCount||0) + '</b> • النسبة: <b>' + (v.percentage||0) + '%</b>';
+    });
+  };
+})();
+</script>
+
+</body>
+</html>
