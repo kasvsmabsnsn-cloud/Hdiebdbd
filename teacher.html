@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة أكاديمية الحلقة — لوحة المعلم</title>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>body{font-family:'Cairo',sans-serif;background:#f4f7fb;color:#17243a;}</style>
+</head>
+<body class="p-4 max-w-6xl mx-auto space-y-5">
+  <header class="bg-white border border-slate-200 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <img src="./logo.webp" class="w-11 h-11 rounded-2xl object-cover border" />
+      <div>
+        <h1 class="text-lg font-black m-0">لوحة إدارة أكاديمية الحلقة</h1>
+        <p class="text-xs text-slate-500 m-0">إحصائيات الطلاب، الأكثر نشاطاً، إدارة شاملة، ومكتبة الدليل</p>
+      </div>
+    </div>
+    <a href="./index.html" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">العودة للمنصة</a>
+  </header>
+
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="lg:col-span-2 bg-white border border-slate-200 rounded-3xl p-4">
+      <h2 class="text-sm font-black mb-3">الرسم البياني لعدد الطلاب والنقاط (أول 10)</h2>
+      <svg id="studentsChart" viewBox="0 0 600 210" class="w-full h-auto bg-slate-50 rounded-2xl p-2"></svg>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-2">
+      <h2 class="text-sm font-black">الأكثر نشاطاً</h2>
+      <div id="mostActiveList" class="space-y-2 text-xs"></div>
+    </div>
+  </section>
+
+  <section class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base font-black">إدارة الطلاب الشاملة</h2>
+      <input id="searchStudent" oninput="renderTable()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs w-60" placeholder="بحث بالاسم أو الكود..." />
+    </div>
+    <form onsubmit="saveStudent(event)" class="grid grid-cols-2 md:grid-cols-5 gap-2">
+      <input id="stId" required class="border rounded-xl px-3 py-2 text-xs" placeholder="كود الطالب" dir="ltr" />
+      <input id="stName" required class="border rounded-xl px-3 py-2 text-xs" placeholder="الاسم" />
+      <input id="stPts" type="number" required class="border rounded-xl px-3 py-2 text-xs" placeholder="النقاط" />
+      <input id="stExams" type="number" required class="border rounded-xl px-3 py-2 text-xs" placeholder="الاختبارات" />
+      <button class="rounded-xl bg-teal-600 text-white text-xs font-extrabold py-2">حفظ / تحديث</button>
+    </form>
+    <div class="overflow-x-auto">
+      <table class="w-full text-right text-xs">
+        <thead class="bg-slate-50 text-slate-600">
+          <tr><th class="p-2">#</th><th class="p-2">الكود</th><th class="p-2">الطالب</th><th class="p-2">النقاط</th><th class="p-2">الاختبارات</th><th class="p-2">إجراء</th></tr>
+        </thead>
+        <tbody id="studentsTbody" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyByhmK6nbALJD6TuINhN22o8TebNudpigk",
+      authDomain: "omar-abdel-tawab-saleh.firebaseapp.com",
+      databaseURL: "https://omar-abdel-tawab-saleh-default-rtdb.firebaseio.com",
+      projectId: "omar-abdel-tawab-saleh",
+      storageBucket: "omar-abdel-tawab-saleh.firebasestorage.app",
+      messagingSenderId: "519331094551",
+      appId: "1:519331094551:web:44c62653a9cd80e2903c52",
+      measurementId: "G-QCTBMTSEKD"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    let students = [];
+
+    function saveStudent(e) {
+      e.preventDefault();
+      const id = stId.value.trim();
+      const payload = { name: stName.value.trim(), totalPoints: Number(stPts.value), examsCount: Number(stExams.value), percentage: Math.min(100, Number(stExams.value) * 10) };
+      db.ref('leaderboard_v2/' + id).set(payload);
+      db.ref('users/' + id).update(payload);
+      e.target.reset();
+    }
+    function delStudent(id) { db.ref('leaderboard_v2/' + id).remove(); }
+
+    function renderChart(list) {
+      const top = list.slice(0, 10);
+      const max = Math.max(10, ...top.map(x => Number(x.totalPoints || 0)));
+      const bars = top.map((u, i) => {
+        const h = Math.round((Number(u.totalPoints || 0) / max) * 150);
+        const x = 24 + i * 55;
+        const y = 180 - h;
+        return `<rect x="${x}" y="${y}" width="36" height="${h}" rx="8" fill="${i===0?'#f59e0b':'#0d9488'}" />
+                <text x="${x+18}" y="198" text-anchor="middle" font-size="10" fill="#475569">${(u.name||'').slice(0,6)}</text>`;
+      }).join('');
+      document.getElementById('studentsChart').innerHTML = bars;
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('searchStudent').value || '').trim().toLowerCase();
+      const filtered = students.filter(s => (s.name||'').toLowerCase().includes(q) || (s.id||'').toLowerCase().includes(q));
+      document.getElementById('studentsTbody').innerHTML = filtered.map((s, i) => `
+        <tr>
+          <td class="p-2 font-black">${i+1}</td>
+          <td class="p-2 font-mono">${s.id}</td>
+          <td class="p-2 font-bold">${s.name||''}</td>
+          <td class="p-2 text-emerald-700 font-black">${s.totalPoints||0}</td>
+          <td class="p-2">${s.examsCount||0}</td>
+          <td class="p-2"><button onclick="delStudent('${s.id}')" class="text-rose-600 font-bold">حذف</button></td>
+        </tr>`).join('');
+    }
+
+    db.ref('leaderboard_v2').on('value', s => {
+      students = Object.entries(s.val() || {}).map(([id, v]) => ({ id, ...v }))
+        .sort((a, b) => ((b.totalPoints||0) + (b.examsCount||0)*10) - ((a.totalPoints||0) + (a.examsCount||0)*10));
+      document.getElementById('mostActiveList').innerHTML = students.slice(0, 5).map((u, i) =>
+        `<div class="p-2.5 rounded-xl bg-slate-50 flex justify-between font-bold"><span>${i+1}. ${u.name}</span><span class="text-teal-700">${u.totalPoints||0} نقطة</span></div>`
+      ).join('') || '<div class="text-slate-400">لا يوجد طلاب بعد.</div>';
+      renderChart(students);
+      renderTable();
+    });
+  </script>
+</body>
+</html>
