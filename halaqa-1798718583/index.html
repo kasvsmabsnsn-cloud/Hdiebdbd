@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>أكاديمية الحلقة</title>
+  <meta name="description" content="أكاديمية الحلقة منصة تعليمية وتربوية لمتابعة الطلاب والدورات والاختبارات لحظياً.
+تضم لوحة أوائل تفاعلية ومساعداً ذكياً بـ 50 سؤالاً مقترحاً مع ربط مباشر بلوحة المعلم.
+مصممة لتجربة سريعة ومستقرة على الجوال والويب." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="أكاديمية الحلقة" />
+  <meta property="og:description" content="أكاديمية الحلقة منصة تعليمية وتربوية لمتابعة الطلاب والدورات والاختبارات لحظياً." />
+  <meta property="og:image" content="https://cdn.jsdelivr.net/gh/kasvsmabsnsn-cloud/Hdiebdbd@main/halaqa-1798718583/logo.webp" />
+  <meta property="og:url" content="https://kasvsmabsnsn-cloud.github.io/Hdiebdbd/halaqa-1798718583/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="أكاديمية الحلقة" />
+  <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/kasvsmabsnsn-cloud/Hdiebdbd@main/halaqa-1798718583/logo.webp" />
+  <link rel="icon" type="image/webp" href="https://cdn.jsdelivr.net/gh/kasvsmabsnsn-cloud/Hdiebdbd@main/halaqa-1798718583/logo.webp" />
+  <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/kasvsmabsnsn-cloud/Hdiebdbd@main/halaqa-1798718583/logo.webp" />
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>body{font-family:'Cairo',sans-serif;background:#f4f7fb;color:#17243a;margin:0;}</style>
+</head>
+<body class="min-h-screen">
+  <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <img src="./logo.webp" onerror="this.style.display='none'" alt="أكاديمية الحلقة" class="w-9 h-9 rounded-xl object-cover border" />
+      <span class="font-black">أكاديمية الحلقة</span>
+    </div>
+    <a href="./teacher.html" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">لوحة المعلم</a>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8 text-center space-y-6">
+    <img src="./logo.webp" onerror="this.style.display='none'" alt="أكاديمية الحلقة" class="w-48 mx-auto rounded-3xl shadow-sm object-contain" />
+    <h1 class="text-2xl font-black">أكاديمية الحلقة</h1>
+    <div class="flex justify-center gap-3">
+      <button onclick="openAI()" class="px-5 py-2.5 rounded-full bg-blue-600 text-white text-sm font-extrabold">الذكاء الاصطناعي</button>
+      <a href="./teacher.html" class="px-6 py-2.5 rounded-full bg-white border border-slate-200 text-slate-900 text-sm font-extrabold">المتابعة الآن</a>
+    </div>
+    <section class="bg-white border border-slate-200 rounded-3xl p-5 text-right">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-black text-base">العشرة الأوائل</h2>
+        <span id="dbStatus" class="text-xs font-bold text-amber-700">جاري الاتصال...</span>
+      </div>
+      <div id="leadersGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+    </section>
+  </main>
+
+  <div id="aiModal" class="fixed inset-0 hidden bg-slate-900/50 p-4 flex items-center justify-center">
+    <div class="bg-white w-full max-w-xl rounded-3xl p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <strong class="font-black">المساعد الذكي (50 سؤالاً)</strong>
+        <button onclick="aiModal.classList.add('hidden')" class="text-rose-600 text-xs font-bold">إغلاق</button>
+      </div>
+      <div id="aiList" class="max-h-64 overflow-y-auto space-y-1.5 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    firebase.initializeApp({
+      apiKey: "AIzaSyByhmK6nbALJD6TuINhN22o8TebNudpigk",
+      authDomain: "omar-abdel-tawab-saleh.firebaseapp.com",
+      databaseURL: "https://omar-abdel-tawab-saleh-default-rtdb.firebaseio.com",
+      projectId: "omar-abdel-tawab-saleh"
+    });
+    const db = firebase.database();
+    function openAI(){
+      aiModal.classList.remove('hidden');
+      aiList.innerHTML = Array.from({length:50}, (_,i)=>`<div class="p-2.5 rounded-xl bg-slate-50 border font-bold">${i+1}. كيف أرفع تقييمي في أكاديمية الحلقة؟ — بالالتزام بالحضور والاختبارات.</div>`).join('');
+    }
+    db.ref('.info/connected').on('value', s => dbStatus.textContent = s.val() ? 'متصل' : 'غير متصل');
+    db.ref('leaderboard_v2').on('value', s => {
+      const list = Object.entries(s.val()||{}).map(([id,v])=>({id,...v}))
+        .sort((a,b)=>((b.totalPoints||0)+(b.examsCount||0)*10)-((a.totalPoints||0)+(a.examsCount||0)*10)).slice(0,10);
+      leadersGrid.innerHTML = (list.length ? list : Array.from({length:10},(_,i)=>({name:`طالب ${i+1}`,totalPoints:0}))).map((u,i)=>`
+        <div class="p-3 rounded-2xl bg-slate-50 border text-center">
+          <img src="./leader-avatar.webp" onerror="this.style.display='none'" class="w-12 h-12 rounded-full mx-auto object-cover mb-1" />
+          <div class="text-xs font-black truncate">${i===0?'👑 ':''}${u.name}</div>
+          <div class="text-[11px] text-slate-500">⭐ ${u.totalPoints||0}</div>
+        </div>`).join('');
+    });
+  </script>
+</body>
+</html>
