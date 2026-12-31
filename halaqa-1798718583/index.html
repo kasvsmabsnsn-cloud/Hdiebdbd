@@ -23,64 +23,1221 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>body{font-family:'Cairo',sans-serif;background:#f4f7fb;color:#17243a;margin:0;}</style>
 </head>
-<body class="min-h-screen">
-  <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2">
-      <img src="./logo.webp" onerror="this.style.display='none'" alt="أكاديمية الحلقة" class="w-9 h-9 rounded-xl object-cover border" />
-      <span class="font-black">أكاديمية الحلقة</span>
-    </div>
-    <a href="./teacher.html" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">لوحة المعلم</a>
-  </header>
 
-  <main class="max-w-4xl mx-auto px-4 py-8 text-center space-y-6">
-    <img src="./logo.webp" onerror="this.style.display='none'" alt="أكاديمية الحلقة" class="w-48 mx-auto rounded-3xl shadow-sm object-contain" />
-    <h1 class="text-2xl font-black">أكاديمية الحلقة</h1>
-    <div class="flex justify-center gap-3">
-      <button onclick="openAI()" class="px-5 py-2.5 rounded-full bg-blue-600 text-white text-sm font-extrabold">الذكاء الاصطناعي</button>
-      <a href="./teacher.html" class="px-6 py-2.5 rounded-full bg-white border border-slate-200 text-slate-900 text-sm font-extrabold">المتابعة الآن</a>
-    </div>
-    <section class="bg-white border border-slate-200 rounded-3xl p-5 text-right">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="font-black text-base">العشرة الأوائل</h2>
-        <span id="dbStatus" class="text-xs font-bold text-amber-700">جاري الاتصال...</span>
-      </div>
-      <div id="leadersGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
-    </section>
-  </main>
 
-  <div id="aiModal" class="fixed inset-0 hidden bg-slate-900/50 p-4 flex items-center justify-center">
-    <div class="bg-white w-full max-w-xl rounded-3xl p-5 space-y-3">
-      <div class="flex justify-between items-center border-b pb-2">
-        <strong class="font-black">المساعد الذكي (50 سؤالاً)</strong>
-        <button onclick="aiModal.classList.add('hidden')" class="text-rose-600 text-xs font-bold">إغلاق</button>
-      </div>
-      <div id="aiList" class="max-h-64 overflow-y-auto space-y-1.5 text-xs"></div>
-    </div>
-  </div>
+    <style>
+        :root {
+            color-scheme: light;
+            --page-bg: #f4f7fb;
+            --bg: #f4f7fb;
+            --card: #ffffff;
+            --surface: #ffffff;
+            --surface-soft: #f1f5f9;
+            --ink: #17243a;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --blue: #2563eb;
+            --blue2: #4f8df7;
+            --green: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --shadow: 0 10px 30px rgba(32, 55, 90, 0.07);
+            --radius: 22px;
 
-  <script>
-    firebase.initializeApp({
-      apiKey: "AIzaSyByhmK6nbALJD6TuINhN22o8TebNudpigk",
-      authDomain: "omar-abdel-tawab-saleh.firebaseapp.com",
-      databaseURL: "https://omar-abdel-tawab-saleh-default-rtdb.firebaseio.com",
-      projectId: "omar-abdel-tawab-saleh"
-    });
-    const db = firebase.database();
-    function openAI(){
-      aiModal.classList.remove('hidden');
-      aiList.innerHTML = Array.from({length:50}, (_,i)=>`<div class="p-2.5 rounded-xl bg-slate-50 border font-bold">${i+1}. كيف أرفع تقييمي في أكاديمية الحلقة؟ — بالالتزام بالحضور والاختبارات.</div>`).join('');
-    }
-    db.ref('.info/connected').on('value', s => dbStatus.textContent = s.val() ? 'متصل' : 'غير متصل');
-    db.ref('leaderboard_v2').on('value', s => {
-      const list = Object.entries(s.val()||{}).map(([id,v])=>({id,...v}))
-        .sort((a,b)=>((b.totalPoints||0)+(b.examsCount||0)*10)-((a.totalPoints||0)+(a.examsCount||0)*10)).slice(0,10);
-      leadersGrid.innerHTML = (list.length ? list : Array.from({length:10},(_,i)=>({name:`طالب ${i+1}`,totalPoints:0}))).map((u,i)=>`
-        <div class="p-3 rounded-2xl bg-slate-50 border text-center">
-          <img src="./leader-avatar.webp" onerror="this.style.display='none'" class="w-12 h-12 rounded-full mx-auto object-cover mb-1" />
-          <div class="text-xs font-black truncate">${i===0?'👑 ':''}${u.name}</div>
-          <div class="text-[11px] text-slate-500">⭐ ${u.totalPoints||0}</div>
-        </div>`).join('');
-    });
-  </script>
+            --hero-logo-width: 440px;
+            --hero-logo-offset-y: -55px;
+            --home-image-to-leaderboard: -16px;
+            --hero-container-padding-bottom: 0px;
+            --leaderboard-padding-top: 0px;
+            --home-leaderboard-to-buttons: 8px;
+            --home-buttons-gap: 12px;
+            --home-ai-btn-padding-x: 15px;
+            --home-ai-btn-padding-y: 12px;
+            --home-next-btn-padding-x: 18px;
+            --home-next-btn-padding-y: 12px;
+            --blur-center-cut-w: 34%;
+            --blur-center-cut-h: 115%;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; background: var(--page-bg) !important; color-scheme: light; }
+        body {
+            margin: 0;
+            background: var(--page-bg) !important;
+            color: var(--ink) !important;
+            font-family: 'Cairo', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        button, input, textarea, select { font-family: inherit; }
+        button { cursor: pointer; border: 0; }
+
+        @keyframes softFade { from { opacity: 0; } to { opacity: 1; } }
+        .fade-view { transition: opacity 0.28s ease; }
+        .fade-view.is-hidden { opacity: 0 !important; pointer-events: none; }
+
+        .salawat-splash {
+            position: fixed; inset: 0; background-color: #f4f7fb;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 999999; will-change: opacity; transition: opacity 0.4s ease;
+        }
+        .salawat-splash.hidden { opacity: 0; pointer-events: none; }
+        .salawat-wrapper { position: relative; overflow: hidden; padding: 0.2em 0.5em; }
+        .salawat-text {
+            font-family: 'Cairo', system-ui, sans-serif;
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 900; text-align: center; white-space: nowrap;
+            color: #172033; margin: 0; user-select: none;
+            opacity: 0; transform: scale(0.98);
+            transition: opacity 0.2s ease, transform 0.3s ease;
+        }
+        .salawat-splash.ready .salawat-text { opacity: 1; transform: scale(1); }
+        .salawat-wrapper::after {
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(115deg, rgba(244,247,251,0.80) 35%, rgba(244,247,251,0) 50%, rgba(244,247,251,0.80) 65%);
+            width: 300%; transform: translateX(33%) translateZ(0);
+            will-change: transform; pointer-events: none;
+        }
+        .salawat-splash.ready .salawat-wrapper::after { animation: gpu-shine 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        @keyframes gpu-shine {
+            from { transform: translate3d(25%, 0, 0); }
+            to { transform: translate3d(-65%, 0, 0); }
+        }
+
+        #academyTopGlass {
+            position: fixed; inset: 0 0 auto 0; height: 158px; z-index: 9990;
+            pointer-events: none;
+            -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px);
+            background: linear-gradient(to bottom, rgba(255,255,255,.80) 0%, rgba(255,255,255,.48) 45%, rgba(255,255,255,.12) 78%, rgba(255,255,255,0) 100%);
+            -webkit-mask-image:
+                radial-gradient(ellipse var(--blur-center-cut-w, 34%) var(--blur-center-cut-h, 115%) at 50% 100%, transparent 0%, transparent 55%, rgba(0,0,0,.6) 82%, #000 100%),
+                linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.75) 55%, transparent 100%);
+            -webkit-mask-composite: source-in;
+            mask-image:
+                radial-gradient(ellipse var(--blur-center-cut-w, 34%) var(--blur-center-cut-h, 115%) at 50% 100%, transparent 0%, transparent 55%, rgba(0,0,0,.6) 82%, #000 100%),
+                linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.75) 55%, transparent 100%);
+            mask-composite: intersect;
+        }
+        @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+            #academyTopGlass { -webkit-backdrop-filter: blur(17px); backdrop-filter: blur(17px); }
+        }
+        #academyFloatingTools {
+            position: fixed; top: max(14px, env(safe-area-inset-top)); left: 18px; right: 18px;
+            z-index: 9995; display: flex; align-items: center; justify-content: space-between;
+            direction: rtl; pointer-events: none;
+        }
+        .academy-float-btn {
+            pointer-events: auto; width: 56px; height: 56px;
+            border: 1px solid rgba(226,232,240,.78); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: #111827; background: rgba(255,255,255,.86);
+            -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+            box-shadow: 0 7px 25px rgba(15,23,42,.10), inset 0 1px 0 rgba(255,255,255,.9);
+            cursor: pointer;
+        }
+        .academy-compose-btn { font-size: 23px; }
+        .academy-menu-lines { width: 23px; display: flex; flex-direction: column; gap: 6px; }
+        .academy-menu-lines i { height: 3px; width: 21px; border-radius: 8px; background: #111827; display: block; }
+        .academy-menu-lines i:first-child { width: 14px; }
+        .academy-double-arrow {
+            font-family: 'Material Symbols Outlined' !important;
+            font-size: 30px !important; font-weight: 400; line-height: 1;
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        @media(max-width:600px) {
+            #academyTopGlass { height: 132px; }
+            #academyFloatingTools { left: 16px; right: 16px; top: max(10px, env(safe-area-inset-top)); }
+            .academy-float-btn { width: 52px; height: 52px; }
+        }
+
+        #sidebarOverlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(15,23,42,.35); backdrop-filter: blur(8px);
+            opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+        }
+        #sidebarOverlay.open { opacity: 1; pointer-events: auto; }
+        #sidebarMenu {
+            position: absolute; right: 0; top: 0; height: 100%; width: min(82%, 310px);
+            background: rgba(255,255,255,.97); color: #172033;
+            backdrop-filter: blur(20px); transform: translateX(100%); transition: transform 0.35s ease;
+            box-shadow: -12px 0 36px rgba(15,23,42,0.12); padding: 24px;
+            display: flex; flex-direction: column;
+        }
+        #sidebarOverlay.open #sidebarMenu { transform: translateX(0); }
+        .sidebar-item {
+            width: 100%; display: flex; align-items: center; gap: 14px;
+            padding: 13px 14px; border-radius: 14px; background: #fff;
+            border: 1px solid #e2e8f0; cursor: pointer; color: #1e293b; text-align: right; margin-bottom: 10px;
+        }
+        .sidebar-item .icon-box {
+            width: 38px; height: 38px; border-radius: 11px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .icon-box.orange { background: rgba(249,115,22,0.15); color: #f97316; }
+        .icon-box.red { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .icon-box.blue { background: rgba(59,130,246,0.15); color: #3b82f6; }
+        .icon-box.green { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .icon-box.purple { background: rgba(168,85,247,0.15); color: #a855f7; }
+
+        #app-root {
+            min-height: 100vh; padding: 16px; display: flex; flex-direction: column; background: var(--page-bg);
+        }
+        @media (min-width: 768px) { #app-root { padding: 40px; } }
+        .academy-hero-wrap {
+            max-width: 1200px; margin: var(--hero-logo-offset-y) auto 0; text-align: center;
+            display: flex; flex-direction: column; align-items: center; position: relative; z-index: 10; pointer-events: none;
+        }
+        .academy-hero-img {
+            width: 100%; max-width: var(--hero-logo-width) !important; height: auto; object-fit: contain;
+            mix-blend-mode: multiply;
+            -webkit-mask-image: radial-gradient(ellipse at center, black 75%, transparent 100%);
+            mask-image: radial-gradient(ellipse at center, black 75%, transparent 100%);
+            filter: drop-shadow(0 8px 25px rgba(59, 130, 246, 0.25)); margin-bottom: 4px;
+        }
+        .leaderboard-container {
+            background: transparent; padding: var(--leaderboard-padding-top, 0px) 0 20px 0;
+            margin: var(--home-image-to-leaderboard, -16px) 0 20px 0; width: 100%; overflow: hidden;
+        }
+        .leaderboard-viewport {
+            width: 100%; overflow: hidden; position: relative; direction: ltr; padding: 0;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+        }
+        .leaderboard-track {
+            display: flex; width: max-content; gap: 16px;
+            will-change: transform; transform: translate3d(0,0,0);
+            animation: lbMarqueeScroll 12s linear infinite;
+        }
+        @keyframes lbMarqueeScroll {
+            0% { transform: translate3d(0,0,0); }
+            100% { transform: translate3d(calc(-50% - 8px), 0, 0); }
+        }
+        .leaderboard-card {
+            cursor: default; flex-shrink: 0; direction: rtl;
+            background: transparent; padding: 0 8px; min-width: 145px; max-width: 155px;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+        .rank-1-crown {
+            font-size: 11px; font-weight: 900; color: #b45309; background: #fef3c7;
+            border: 1px solid #fde68a; padding: 2px 8px; border-radius: 999px; margin-bottom: 4px;
+        }
+
+        .cta-buttons-wrap {
+            display: flex; flex-direction: column; gap: var(--home-buttons-gap) !important;
+            margin-top: var(--home-leaderboard-to-buttons) !important; width: 100%; max-width: 340px; padding: 0 8px; margin-inline: auto;
+            transform: translateY(-42px);
+        }
+        .cta-btn {
+            font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 800;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            border-radius: 999px; cursor: pointer; border: none;
+        }
+        .cta-btn--payment {
+            background: #ffffff; color: #0b1020; box-shadow: 0 4px 20px rgba(15,23,42,0.12);
+            padding: var(--home-next-btn-padding-y) var(--home-next-btn-padding-x) !important; width: max-content !important; margin: 0 auto !important; white-space: nowrap;
+        }
+        .cta-btn--ai {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #ffffff;
+            border: 1px solid rgba(59,130,246,0.4); box-shadow: 0 4px 20px rgba(59,130,246,0.28);
+            padding: var(--home-ai-btn-padding-y) var(--home-ai-btn-padding-x) !important; width: auto !important; margin: 0 auto !important;
+        }
+
+        /* ضبط المسافة العلوية لتبدأ العناصر أسفل الأزرار العائمة مباشرة دون فراغ زائد */
+        .app-shell { max-width: 960px; margin: auto; min-height: 100vh; padding: 66px 14px 104px; }
+        .page { display: none; opacity: 0; }
+        .page.active { display: block; animation: softFade 0.28s ease forwards; }
+
+        .topbar-status {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 10px; padding: 0 4px; gap: 8px;
+        }
+        .connection { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+        .dot.ok { background: var(--green); }
+
+        .analytics-section-title {
+            display: flex; align-items: center; justify-content: space-between;
+            margin: 4px 2px 10px; font-weight: 900; font-size: 15px; color: var(--ink);
+        }
+        .analytics-section-title .en-tag { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 0.8px; }
+        .analytics-card {
+            background: #ffffff; border: 1px solid #e8eef5; border-radius: 26px;
+            padding: 14px; box-shadow: 0 12px 32px rgba(15,23,42,0.06); margin-bottom: 18px;
+        }
+        .analytics-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 10px; margin-bottom: 12px; align-items: stretch; }
+        .analytics-chart-box, .analytics-gauge-box {
+            background: #f8fafc; border: 1px solid #edf2f7; border-radius: 20px; padding: 12px 10px; min-width: 0;
+        }
+        .analytics-chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 4px; }
+        .analytics-chart-header h3 { margin: 0; font-size: 11px; font-weight: 900; color: #0f172a; }
+        .analytics-badge { font-size: 9px; font-weight: 800; color: #2563eb; background: #eff6ff; padding: 2px 7px; border-radius: 999px; }
+        .analytics-gauge-box { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .gauge-wrap { position: relative; width: 92px; height: 92px; margin-bottom: 6px; }
+        .gauge-wrap svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+        .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .gauge-pct { font-size: 19px; font-weight: 900; color: #0f172a; line-height: 1.1; }
+        .gauge-sub { font-size: 9px; font-weight: 700; color: #64748b; }
+        .gauge-caption { font-size: 10px; font-weight: 800; color: #1e293b; }
+
+        .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .kpi-mini { background: #f8fafc; border: 1px solid #edf2f7; border-radius: 16px; padding: 10px 4px; text-align: center; }
+        .kpi-mini strong { display: block; font-size: 17px; font-weight: 900; line-height: 1.2; }
+        .kpi-mini span { font-size: 10px; color: #64748b; font-weight: 700; }
+        .kpi-blue strong { color: #0f172a; }
+        .kpi-green strong { color: #10b981; }
+        .kpi-red strong { color: #ef4444; }
+        .kpi-amber strong { color: #f59e0b; }
+
+        .section-head { display: flex; align-items: center; justify-content: space-between; margin: 18px 2px 10px; }
+        .section-head h2 { font-size: 16px; margin: 0; font-weight: 900; }
+        .section-head button { background: none; color: var(--blue); font-size: 12px; font-weight: 700; }
+        .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 520px) { .quick-grid { gap: 7px; } }
+        .quick { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 13px 6px; text-align: center; }
+        .quick-icon { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: #fff; margin: 0 auto 7px; font-size: 17px; }
+        .quick b { font-size: 11px; display: block; color: var(--ink); }
+        .quick small { font-size: 9px; color: var(--muted); }
+        .blue-bg { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+        .purple-bg { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+        .orange-bg { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .green-bg { background: linear-gradient(135deg, #10b981, #34d399); }
+
+        .content-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        @media (max-width: 560px) { .content-grid { grid-template-columns: 1fr; } }
+        .item-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+        .item-card h3 { font-size: 14px; margin: 0 0 4px; font-weight: 800; }
+        .item-card p { font-size: 12px; color: var(--muted); margin: 0 0 10px; line-height: 1.7; }
+        .item-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .item-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #eff6ff; color: var(--blue); flex-shrink: 0; }
+        .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; background: #eff6ff; color: var(--blue); font-size: 10px; font-weight: 700; }
+        .primary { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; border-radius: 12px; padding: 10px 15px; font-size: 12px; font-weight: 800; }
+        .soft { background: #eef2ff; color: #1e40af; border-radius: 12px; padding: 10px 15px; font-size: 12px; font-weight: 700; }
+        .empty { background: #fff; border: 1px dashed #cbd5e1; border-radius: 18px; padding: 26px 14px; text-align: center; color: var(--muted); font-size: 12px; }
+
+        .wa-profile-card { background: #fff; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); margin-bottom: 16px; }
+        .wa-cover { position: relative; height: 145px; background: linear-gradient(135deg, #1e3a8a, #2563eb, #60a5fa); overflow: hidden; }
+        .wa-cover img { width: 100%; height: 100%; object-fit: cover; }
+        .wa-cover-btn { position: absolute; bottom: 10px; left: 12px; background: rgba(15,23,42,0.65); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        .wa-avatar-section { display: flex; flex-direction: column; align-items: center; margin-top: -54px; padding: 0 18px 20px; position: relative; }
+        .wa-avatar-ring { position: relative; width: 108px; height: 108px; border-radius: 50%; padding: 4px; background: #fff; box-shadow: 0 8px 24px rgba(15,23,42,0.12); }
+        .wa-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #eff6ff; }
+        .wa-cam-btn { position: absolute; bottom: 2px; right: 2px; width: 34px; height: 34px; border-radius: 50%; background: #10b981; color: #fff; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+        .wa-name { font-size: 20px; font-weight: 900; margin: 10px 0 2px; color: var(--ink); }
+        .wa-bio { font-size: 12px; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+        .wa-list-card { background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin-bottom: 16px; }
+        .wa-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid #f1f5f9; }
+        .wa-row:last-child { border-bottom: 0; }
+        .wa-row i.wa-ico { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: #2563eb; font-size: 15px; flex-shrink: 0; }
+        .wa-row-body { flex: 1; min-width: 0; }
+        .wa-row-label { font-size: 11px; color: var(--muted); font-weight: 700; display: block; }
+        .wa-row-val { font-size: 14px; color: var(--ink); font-weight: 800; word-break: break-word; }
+
+        .bottom-nav {
+            position: fixed; z-index: 80; bottom: 10px; left: 50%; transform: translateX(-50%);
+            width: min(94%, 600px); background: rgba(255,255,255,0.95); backdrop-filter: blur(18px);
+            border: 1px solid #e2e8f0; border-radius: 22px; box-shadow: 0 12px 38px rgba(15,23,42,0.12);
+            display: flex; justify-content: space-around; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+        }
+        .nav-item { background: transparent; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 54px; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 14px; }
+        .nav-item.active { color: var(--blue); background: #eff6ff; font-weight: 900; }
+
+        .modal-back { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(6px); z-index: 120; align-items: center; justify-content: center; padding: 16px; }
+        .modal-back.open { display: flex; animation: softFade 0.2s ease; }
+        .modal { width: min(100%, 420px); background: #fff; border-radius: 24px; padding: 22px; box-shadow: 0 25px 70px rgba(15,23,42,0.22); }
+        .field { width: 100%; padding: 11px 13px; border: 1px solid #cbd5e1; border-radius: 12px; outline: none; margin: 5px 0 12px; background: #f8fafc; color: var(--ink); font-size: 13px; }
+        .modal-actions { display: flex; gap: 8px; }
+        .modal-actions button { flex: 1; }
+
+        .toast-box {
+            position: fixed; z-index: 100000; bottom: 88px; left: 50%; transform: translateX(-50%);
+            background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+            font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s; max-width: 90%; text-align: center;
+        }
+        .toast-box.show { opacity: 1; }
+
+        .ai-root { font-family: 'Tajawal', 'Cairo', sans-serif; background: #f4f7fb !important; color: #172033 !important; }
+        .ai-shell { position: fixed; inset: 0; display: flex; flex-direction: column; background: #f4f7fb !important; z-index: 10050; overflow: hidden; direction: rtl; transition: opacity 0.28s ease; }
+        .ai-shell.hidden { display: none !important; }
+        .ai-shell main { flex: 1; overflow-y: auto; padding-top: 84px !important; padding-bottom: 200px; position: relative; z-index: 5; }
+        .ai-shell footer { position: fixed; bottom: 0; left: 0; width: 100%; padding: 4px 0 8px 0; z-index: 30; background: linear-gradient(to top, #f4f7fb 0%, rgba(244,247,251,0.94) 70%, transparent 100%) !important; }
+        .ai-prose { color: #172033 !important; font-weight: 700 !important; line-height: 1.9 !important; }
+        .ai-menu-transition { transition: opacity .25s ease; }
+        .ai-menu-hidden { opacity: 0; pointer-events: none; }
+        .ai-menu-visible { opacity: 1; pointer-events: auto; }
+        .ai-hero-bg { position: fixed; top: 44%; left: 50%; transform: translate(-50%, -50%); z-index: 0; text-align: center; width: 100%; opacity: .35; pointer-events: none; }
+        .ai-card { background-color: transparent !important; color: #172033 !important; width: 100% !important; position: relative; z-index: 10; }
+        .suggested-list { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+        .suggested-item {
+            width: 100%; text-align: right; background: #ffffff; border: 1px solid #cbd5e1;
+            color: #172033; padding: 11px 15px; border-radius: 16px; font-size: 13px; font-weight: 800;
+            box-shadow: 0 2px 10px rgba(15,23,42,0.04); transition: border-color 0.18s, background 0.18s;
+        }
+        .suggested-item:hover { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="academyTopGlass" aria-hidden="true"></div>
+    <nav id="academyFloatingTools" aria-label="أدوات سريعة">
+        <button class="academy-float-btn academy-menu-btn" type="button" aria-label="فتح القائمة" onclick="window.toggleSidebar()">
+            <span class="academy-menu-lines"><i></i><i></i></span>
+        </button>
+        <button class="academy-float-btn academy-compose-btn" type="button" aria-label="الانتقال" onclick="window.returnToAcademyHome()">
+            <span class="material-symbols-outlined academy-double-arrow" aria-hidden="true">double_arrow</span>
+        </button>
+    </nav>
+
+    <div id="salawatSplash" class="salawat-splash">
+        <div class="salawat-wrapper"><h1 class="salawat-text">صلي على محمد</h1></div>
+    </div>
+
+    <div id="sidebarOverlay" onclick="if(event.target===this) window.toggleSidebar()">
+        <aside id="sidebarMenu">
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-blue-500 rounded-xl flex items-center justify-center text-white font-black">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <span class="font-black text-base text-slate-900">أكاديمية الحلقة</span>
+                </div>
+                <button onclick="window.toggleSidebar()" class="text-slate-400 hover:text-slate-700 text-xl bg-transparent"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto">
+                <div onclick="window.toggleSidebar(); window.openIntegratedPlatform(); window.showPage('home');" class="sidebar-item">
+                    <div class="icon-box blue"><i class="fa-solid fa-chart-line"></i></div>
+                    <div><span class="font-bold text-sm block">لوحة الطالب</span><span class="text-slate-400 text-[10px]">الإحصائيات والتقدم</span></div>
+                </div>
+                <div onclick="window.toggleSidebar(); window.openIntegratedPlatform(); window.showPage('profile');" class="sidebar-item">
+                    <div class="icon-box green"><i class="fa-solid fa-user"></i></div>
+                    <div><span class="font-bold text-sm block">الملف الشخصي</span><span class="text-slate-400 text-[10px]">تعديل الصورة والبيانات</span></div>
+                </div>
+                <div onclick="window.toggleSidebar(); window.openUnifiedAI();" class="sidebar-item">
+                    <div class="icon-box purple"><i class="fa-solid fa-brain"></i></div>
+                    <div><span class="font-bold text-sm block">المساعد الذكي</span><span class="text-slate-400 text-[10px]">50 سؤالاً مقترحاً</span></div>
+                </div>
+                <div onclick="window.toggleSidebar(); window.open('teacher.html', '_blank');" class="sidebar-item">
+                    <div class="icon-box orange"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <div><span class="font-bold text-sm block">لوحة المعلم</span><span class="text-slate-400 text-[10px]">إدارة المحتوى والطلاب</span></div>
+                </div>
+                <div onclick="window.toggleSidebar(); window.logoutLocal();" class="sidebar-item">
+                    <div class="icon-box red"><i class="fa-solid fa-right-from-bracket"></i></div>
+                    <div><span class="font-bold text-sm block">تسجيل الخروج</span><span class="text-slate-400 text-[10px]">من هذا الجهاز</span></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 1. HOME / LANDING VIEW -->
+    <div id="app-root" class="fade-view">
+        <div style="background: transparent; padding: 20px 20px 30px; border-bottom: 1px solid rgba(0,0,0,0.03);">
+            <div style="max-width: 1200px; margin: 0 auto; height: 40px;"></div>
+            <div class="academy-hero-wrap">
+                <img src="/Picsart_26-12-30_18-12-22-899.png" class="academy-hero-img" alt="أكاديمية الحلقة"
+                     onerror="this.style.display='none'; document.getElementById('heroFallbackTitle').style.display='block';" />
+                <h1 id="heroFallbackTitle" style="display:none;" class="text-3xl font-black text-slate-900 mt-4 mb-4">أكاديمية الحلقة</h1>
+            </div>
+        </div>
+
+        <main class="flex-grow">
+            <div class="leaderboard-container academy-home-leaderboard">
+                <div style="text-align:center;margin-bottom:0;padding:0 10px;">
+                    <h3 style="color:#64748b;font-size:13px;font-weight:600;font-family:'Cairo',sans-serif;letter-spacing:4px;opacity:.8;margin:0;">
+                        أول عشر مراكز على مستوى الأكاديمية
+                    </h3>
+                </div>
+                <div class="leaderboard-viewport">
+                    <div class="leaderboard-track" id="leaderboardCards">
+                        <div style="text-align:center;color:#9ca3af;font-size:14px;padding:20px;width:100vw;">⏳ جاري تحميل المتصدرين...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cta-buttons-wrap academy-home-buttons">
+                <button type="button" class="cta-btn cta-btn--ai" onclick="window.openUnifiedAI()" style="display:inline-flex;align-items:center;gap:10px;">
+                    <i class="fas fa-arrow-right" style="font-size:14px;"></i>
+                    <span style="font-weight:bold;font-size:15px;">الذكاء الاصطناعي</span>
+                    <span style="filter:brightness(0) invert(1);font-size:18px;">🧠</span>
+                </button>
+                <button type="button" class="cta-btn cta-btn--payment" onclick="window.openIntegratedPlatform()" style="display:flex;align-items:center;justify-content:center;gap:10px;">
+                    <i class="fas fa-wallet" style="font-size:21px;"></i>
+                    <span style="font-weight:bold;font-size:18px;">المتابعة ; الآن</span>
+                    <i class="fas fa-arrow-left" style="font-size:18px;"></i>
+                </button>
+            </div>
+        </main>
+
+        <footer class="text-center mt-20 border-t border-slate-200/70 pt-10 pb-10">
+            <p class="text-sm font-light tracking-widest text-slate-500 uppercase">أكاديمية الحلقة — جميع الحقوق محفوظة © <span class="text-orange-500 font-bold">2026</span></p>
+        </footer>
+    </div>
+
+    <!-- 2. INTEGRATED PLATFORM -->
+    <div id="integrated-platform" class="fade-view" style="display:none; opacity:0;">
+        <div class="app-shell">
+            <div class="topbar-status">
+                <div>
+                    <h1 id="welcomeTitle" class="text-xl font-black text-slate-900 m-0">أهلاً بك</h1>
+                    <p id="welcomeSub" class="text-xs text-slate-500 m-0">ملخص أدائك وتقدمك المباشر</p>
+                </div>
+                <div class="connection">
+                    <span class="dot" id="netDot"></span>
+                    <span id="netText">جاري الاتصال...</span>
+                </div>
+            </div>
+
+            <section id="homePage" class="page active">
+                <div class="analytics-section-title">
+                    <span><i class="fa-solid fa-chart-line text-blue-600 ml-1"></i> التحليل البياني المباشر (تقدم الطالب)</span>
+                    <span class="en-tag">LIVE ANALYTICS</span>
+                </div>
+
+                <div class="analytics-card">
+                    <div class="analytics-grid">
+                        <div class="analytics-chart-box">
+                            <div class="analytics-chart-header">
+                                <h3>منحنى الأداء والنشاط</h3>
+                                <span class="analytics-badge" id="chartBadge">مباشر</span>
+                            </div>
+                            <svg id="activityChartSvg" viewBox="0 0 320 120" class="w-full h-auto">
+                                <defs>
+                                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.32" />
+                                        <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.02" />
+                                    </linearGradient>
+                                </defs>
+                                <line x1="16" y1="20" x2="304" y2="20" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1" />
+                                <line x1="16" y1="55" x2="304" y2="55" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1" />
+                                <line x1="16" y1="90" x2="304" y2="90" stroke="#e2e8f0" stroke-width="1" />
+                                <path id="chartAreaPath" d="" fill="url(#areaGrad)" />
+                                <path id="chartLinePath" d="" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                                <g id="chartPoints"></g>
+                            </svg>
+                            <div class="flex justify-between text-[9px] font-bold text-slate-400 px-1 mt-1">
+                                <span>البداية</span><span>النشاط</span><span>الاختبارات</span><span>الحضور</span><span>الحالي</span>
+                            </div>
+                        </div>
+
+                        <div class="analytics-gauge-box">
+                            <div class="gauge-wrap">
+                                <svg viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="42" fill="none" stroke="#e2e8f0" stroke-width="9" />
+                                    <circle id="gaugeArc" cx="50" cy="50" r="42" fill="none" stroke="#10b981" stroke-width="9"
+                                            stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" style="transition: stroke-dashoffset 0.7s ease;" />
+                                </svg>
+                                <div class="gauge-center">
+                                    <span class="gauge-pct" id="progressText">0%</span>
+                                    <span class="gauge-sub">نشط</span>
+                                </div>
+                            </div>
+                            <div class="gauge-caption" id="gaugeCaption">مكتمل: 0 اختبار</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-row">
+                        <div class="kpi-mini kpi-blue"><strong id="kpiTotalCourses">0</strong><span>كل الدورات</span></div>
+                        <div class="kpi-mini kpi-green"><strong id="kpiExamsCount">0</strong><span>الاختبارات</span></div>
+                        <div class="kpi-mini kpi-red"><strong id="kpiAttendance">0%</strong><span>الحضور</span></div>
+                        <div class="kpi-mini kpi-amber"><strong id="kpiPoints">0</strong><span>النقاط</span></div>
+                    </div>
+                </div>
+
+                <div class="section-head">
+                    <h2>الوصول السريع</h2>
+                    <button onclick="showPage('courses')">عرض الكل</button>
+                </div>
+                <div class="quick-grid">
+                    <button class="quick" onclick="showPage('courses')"><span class="quick-icon blue-bg"><i class="fa-solid fa-book"></i></span><b>الدورات</b><small>محتوى تعليمي</small></button>
+                    <button class="quick" onclick="showPage('exams')"><span class="quick-icon purple-bg"><i class="fa-solid fa-file-circle-check"></i></span><b>الاختبارات</b><small>قيّم مستواك</small></button>
+                    <button class="quick" onclick="showPage('attendance')"><span class="quick-icon green-bg"><i class="fa-solid fa-calendar-days"></i></span><b>الحضور</b><small>سجل المتابعة</small></button>
+                    <button class="quick" onclick="showPage('notifications')"><span class="quick-icon orange-bg"><i class="fa-solid fa-bell"></i></span><b>التنبيهات</b><small>آخر المستجدات</small></button>
+                </div>
+
+                <div class="section-head">
+                    <h2>الدورات المتاحة</h2>
+                    <button onclick="showPage('courses')">كل الدورات</button>
+                </div>
+                <div id="homeCourses" class="content-grid">
+                    <div class="empty" style="grid-column:1/-1">لا توجد دورات منشورة حالياً.</div>
+                </div>
+            </section>
+
+            <section id="coursesPage" class="page">
+                <h2 class="text-xl font-black mb-1">الدورات التعليمية</h2>
+                <div id="coursesList" class="content-grid"></div>
+            </section>
+
+            <section id="examsPage" class="page">
+                <h2 class="text-xl font-black mb-1">الاختبارات</h2>
+                <div id="examsList" class="content-grid"></div>
+            </section>
+
+            <section id="attendancePage" class="page">
+                <h2 class="text-xl font-black mb-1">الحضور والمتابعة</h2>
+                <div class="item-card">
+                    <p id="attendanceSummary" class="m-0 mb-3">لا توجد سجلات حضور مسجلة بعد.</p>
+                    <div id="attendanceList"></div>
+                </div>
+            </section>
+
+            <section id="notificationsPage" class="page">
+                <h2 class="text-xl font-black mb-1">التنبيهات والإشعارات</h2>
+                <div id="notificationsList" class="content-grid"></div>
+            </section>
+
+            <section id="profilePage" class="page">
+                <div class="wa-profile-card">
+                    <div class="wa-cover">
+                        <img id="profileCoverImg" src="" alt="" hidden />
+                        <button type="button" class="wa-cover-btn" onclick="document.getElementById('coverFileInput').click()">
+                            <i class="fa-solid fa-camera"></i> تغيير الغلاف
+                        </button>
+                        <input type="file" id="coverFileInput" accept="image/*" hidden />
+                    </div>
+                    <div class="wa-avatar-section">
+                        <div class="wa-avatar-ring">
+                            <img id="profileAvatarImg" src="https://ui-avatars.com/api/?name=طالب&background=eff6ff&color=2563eb&size=200" alt="صورة الطالب" />
+                            <button type="button" class="wa-cam-btn" title="رفع صورة" onclick="document.getElementById('avatarFileInput').click()">
+                                <i class="fa-solid fa-camera"></i>
+                            </button>
+                            <input type="file" id="avatarFileInput" accept="image/*" hidden />
+                        </div>
+                        <h2 class="wa-name" id="profileDisplayName">ضيف الأكاديمية</h2>
+                        <p class="wa-bio" id="profileDisplayGroup">طالب في أكاديمية الحلقة</p>
+                        <button class="soft" onclick="openProfileEditor()"><i class="fa-solid fa-pen ml-1"></i> تعديل البيانات</button>
+                    </div>
+                </div>
+
+                <div class="kpi-row" style="margin-bottom:16px;">
+                    <div class="kpi-mini kpi-blue"><strong id="profExamsCount">0</strong><span>الاختبارات</span></div>
+                    <div class="kpi-mini kpi-green"><strong id="profAvgScore">0%</strong><span>متوسط النتيجة</span></div>
+                    <div class="kpi-mini kpi-amber"><strong id="profTotalPoints">0</strong><span>إجمالي النقاط</span></div>
+                    <div class="kpi-mini kpi-red"><strong id="profAttendance">0%</strong><span>نسبة الحضور</span></div>
+                </div>
+
+                <div class="wa-list-card">
+                    <div class="wa-row"><i class="fa-solid fa-user wa-ico"></i><div class="wa-row-body"><span class="wa-row-label">الاسم</span><span class="wa-row-val" id="waNameVal">ضيف الأكاديمية</span></div></div>
+                    <div class="wa-row"><i class="fa-solid fa-circle-info wa-ico"></i><div class="wa-row-body"><span class="wa-row-label">نبذة / الحالة</span><span class="wa-row-val" id="waBioVal">مستمر في التعلم والتفوق 🚀</span></div></div>
+                    <div class="wa-row"><i class="fa-solid fa-layer-group wa-ico"></i><div class="wa-row-body"><span class="wa-row-label">المجموعة / الصف</span><span class="wa-row-val" id="waGroupVal">طالب الحلقة</span></div></div>
+                    <div class="wa-row"><i class="fa-solid fa-phone wa-ico"></i><div class="wa-row-body"><span class="wa-row-label">رقم الهاتف</span><span class="wa-row-val" id="waPhoneVal" dir="ltr">غير مسجل</span></div></div>
+                </div>
+
+                <button class="primary w-full" style="padding:13px;" onclick="document.getElementById('loginModal').classList.add('open')">
+                    <i class="fa-solid fa-key ml-1"></i> ربط الحساب بكود الطالب
+                </button>
+            </section>
+        </div>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home" onclick="showPage('home')"><i class="fa-solid fa-chart-simple"></i>الرئيسية</button>
+            <button class="nav-item" data-page="courses" onclick="showPage('courses')"><i class="fa-solid fa-book-open"></i>الدورات</button>
+            <button class="nav-item" data-page="exams" onclick="showPage('exams')"><i class="fa-solid fa-clipboard-check"></i>الاختبارات</button>
+            <button class="nav-item" data-page="attendance" onclick="showPage('attendance')"><i class="fa-solid fa-calendar-check"></i>الحضور</button>
+            <button class="nav-item" data-page="profile" onclick="showPage('profile')"><i class="fa-regular fa-user"></i>حسابي</button>
+        </nav>
+    </div>
+
+    <!-- 3. AI CHAT OVERLAY (50 سؤالاً مقترحاً تحت بعضها + تأثير الكتابة حرف بحرف) -->
+    <div id="aiChatOverlay" class="ai-root ai-shell hidden" style="opacity:0;">
+        <div id="aiHeroBg" class="ai-hero-bg px-4 flex flex-col items-center justify-center">
+            <i data-lucide="terminal" class="w-[120px] h-[120px] mx-auto mb-4 text-slate-900"></i>
+            <h1 class="text-2xl md:text-4xl font-black mb-2 text-slate-900 text-center">مرحباً بك في <span>{ أكاديمية الحلقة }</span></h1>
+            <p class="text-sm font-bold text-slate-600 text-center mb-2">اختر سؤالاً من القائمة المقترحة أو اكتب سؤالك</p>
+        </div>
+
+        <div class="fixed top-0 left-0 w-full z-50 px-4 h-16 flex justify-between items-center"
+             style="direction: ltr; background: linear-gradient(to bottom, rgba(244,247,251,0.94) 0%, rgba(244,247,251,0.7) 65%, transparent 100%); backdrop-filter: blur(8px);">
+            <div class="flex items-center">
+                <svg class="w-7 h-7 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+            </div>
+            <div class="flex items-center gap-3">
+                <h1 class="font-black text-slate-900 m-0" style="font-size: clamp(1.2rem, 4.5vw, 1.65rem);">أكاديمية الحلقة AI</h1>
+                <div class="relative">
+                    <button id="ai-menu-button" class="p-2 rounded-2xl hover:bg-slate-200/70 bg-transparent">
+                        <div class="flex flex-col gap-1.5 w-7"><span class="h-1 w-full bg-slate-800 rounded-full block"></span><span class="h-1 w-full bg-slate-800 rounded-full block"></span></div>
+                    </button>
+                    <div id="ai-dropdown-menu" class="absolute right-0 top-full mt-3 w-64 bg-white/95 border border-slate-200 rounded-[24px] shadow-2xl py-3 z-[100] ai-menu-transition ai-menu-hidden" style="direction: rtl;">
+                        <button onclick="window.aiChatCopyAll()" class="w-full text-right px-5 py-3 hover:bg-slate-100 text-slate-800 bg-transparent font-bold text-sm">📋 نسخ المحادثة</button>
+                        <button onclick="window.aiChatClear()" class="w-full text-right px-5 py-3 hover:bg-slate-100 text-slate-800 bg-transparent font-bold text-sm">🗑️ مسح المحادثات</button>
+                        <button onclick="window.closeUnifiedAI()" class="w-full text-right px-5 py-3 hover:bg-slate-100 text-slate-800 bg-transparent font-bold text-sm">🏠 العودة للرئيسية</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main id="aiChatMessages" class="flex-1 overflow-y-auto px-4">
+            <div id="ai-messages-inner" class="w-full max-w-3xl mx-auto"></div>
+            <div id="aiSuggestedContainer" class="w-full max-w-3xl mx-auto mt-4">
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-xs font-black text-slate-600">أسئلة مقترحة (اضغط للإجابة فوراً):</span>
+                    <button type="button" onclick="window.cycleSuggestedBatch()" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">مجموعة أخرى (50 سؤال)</button>
+                </div>
+                <div id="aiSuggestedList" class="suggested-list"></div>
+            </div>
+        </main>
+
+        <footer>
+            <div class="w-full max-w-3xl mx-auto relative px-4">
+                <div class="relative flex flex-col bg-white border border-slate-200 rounded-[28px] p-2 shadow-lg">
+                    <textarea id="aiChatInput" rows="1" placeholder="أدخل سؤالك هنا..." class="w-full bg-transparent border-none outline-none text-slate-900 placeholder-slate-400 p-4 pb-12 resize-none text-base min-h-[60px] max-h-[200px]"></textarea>
+                    <div class="absolute bottom-3 left-4 right-4 flex justify-between items-center">
+                        <button id="ai-mic-button" class="p-2 rounded-full text-slate-500 hover:text-slate-900 bg-transparent"><i data-lucide="mic" class="w-5 h-5"></i></button>
+                        <button id="aiChatSendButton" onclick="window.aiChatSend()" class="p-2.5 rounded-full bg-slate-900 text-white hover:bg-slate-800"><i data-lucide="arrow-up" class="w-5 h-5 stroke-[3px]"></i></button>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <div class="modal-back" id="profileModal" onclick="if(event.target===this) closeProfileEditor()">
+        <div class="modal">
+            <h3 class="text-lg font-black mb-1">تعديل الملف الشخصي</h3>
+            <p class="text-xs text-slate-500 mb-3">يتم رفع الصور على GitHub وتخزين الرابط فقط في Firebase.</p>
+            <input class="field" id="editName" placeholder="اسم الطالب" />
+            <input class="field" id="editBio" placeholder="النبذة / الحالة" />
+            <input class="field" id="editGroup" placeholder="المجموعة / الصف" />
+            <input class="field" id="editPhone" placeholder="01xxxxxxxxx" dir="ltr" />
+            <div class="modal-actions">
+                <button class="soft" onclick="closeProfileEditor()">إلغاء</button>
+                <button class="primary" onclick="saveProfile()">حفظ البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-back" id="loginModal" onclick="if(event.target===this) this.classList.remove('open')">
+        <div class="modal">
+            <h3 class="text-lg font-black mb-1">الدخول بكود الطالب</h3>
+            <p class="text-xs text-slate-500 mb-3">أدخل كود الطالب المرتبط بسجله في Firebase.</p>
+            <input class="field" id="accessCode" placeholder="كود الطالب" autocomplete="off" dir="ltr" />
+            <div class="modal-actions">
+                <button class="soft" onclick="document.getElementById('loginModal').classList.remove('open')">لاحقاً</button>
+                <button class="primary" onclick="loginByCode()">متابعة</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-box" id="toastBox"></div>
+
+    <script>
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyByhmK6nbALJD6TuINhN22o8TebNudpigk",
+            authDomain: "omar-abdel-tawab-saleh.firebaseapp.com",
+            databaseURL: "https://omar-abdel-tawab-saleh-default-rtdb.firebaseio.com",
+            projectId: "omar-abdel-tawab-saleh",
+            storageBucket: "omar-abdel-tawab-saleh.firebasestorage.app",
+            messagingSenderId: "519331094551",
+            appId: "1:519331094551:web:44c62653a9cd80e2903c52",
+            measurementId: "G-QCTBMTSEKD"
+        };
+
+        const GITHUB_UPLOAD_CFG = {
+            OWNER: 'kasvsmabsnsn-cloud',
+            REPO: 'Hdiebdbd',
+            BRANCH: 'main',
+            FOLDER: 'uploads/students',
+            TOKEN: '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'
+        };
+
+        const DB_PATHS = {
+            accessCodes: 'accessCodes',
+            users: 'users',
+            courses: 'courses',
+            quizzes: 'quizzes',
+            attendance: 'attendance',
+            notifications: 'notifications',
+            leaderboard: 'leaderboard_v2',
+            teacherData: 'daleel_teacher_v1'
+        };
+
+        const NG_BRIDGE_URL = 'https://tell-separation-rid-endless.trycloudflare.com/api/chat';
+        const AI_STORAGE_KEY = 'halaqa_ai_chat_v2';
+        const PROFILE_STORAGE_KEY = 'halaqa_profile_v2';
+
+        // مصفوفة 50 سؤالاً وإجابة للذكاء الاصطناعي
+        const AI_FAQ_50 = [
+            { q: "كيف يتم حساب ترتيب أول 10 طلاب في الأكاديمية؟", a: "يُحسب الترتيب بناءً على إجمالي النقاط (totalPoints) ونسبة الاختبارات والحضور، ويظهر صاحب المركز الأول في مقدمة الشريط." },
+            { q: "كيف أربط حسابي بكود الطالب؟", a: "افتح حسابي ثم اضغط (ربط الحساب بكود الطالب) وأدخل الكود المسلم لك من المعلم لمزامنة بياناتك لحظياً." },
+            { q: "أين تُحفظ صور الملف الشخصي؟", a: "تُرفع الصور على مستودع GitHub المحدد وتُخزن روابطها فقط في Firebase لتخفيف الضغط عن قاعدة البيانات." },
+            { q: "كيف أفتح لوحة المعلم لإضافة الدروس والاختبارات؟", a: "يمكنك فتح `teacher.html` من القائمة الجانبية لإدارة السلاسل، الألعاب، الأنشطة، ومخطط الحصة." },
+            { q: "ما هي سلسلة الرعيل الأول؟", a: "سلسلة قصصية تربوية تعرض سير ومواقف الصحابة الكرام بأسلوب يناسب طلاب الإعدادي والثانوي." },
+            { q: "كيف أحسّن نسبة حضوري؟", a: "احرص على الالتزام بمواعيد الحلقات واللقاءات المسجلة وتأكيد حضورك أولاً بأول." },
+            { q: "كيف أراجع درجات الاختبارات السابقة؟", a: "انتقل إلى تبويب (الاختبارات) من الشريط السفلي لمتابعة اختباراتك ونتائجك." },
+            { q: "ما فائدة المنحنى البياني المباشر؟", a: "يعرض تطور أدائك عبر 5 مراحل (البداية، النشاط، الاختبارات، الحضور، الحالي) مع نسبة الإنجاز." },
+            { q: "هل يمكنني استخدام التطبيق على الهاتف؟", a: "نعم، الواجهة مصممة لتعمل بسلاسة على الهواتف والأجهزة اللوحية مع دعم الشريط السفلي." },
+            { q: "كيف أغير صورة الغلاف؟", a: "من صفحة حسابي اضغط على زر (تغيير الغلاف) واختر الصورة ليتم رفعها وحفظ رابطها." },
+            { q: "كيف أستفيد من سلسلة مع الله نرتقي؟", a: "تساعدك على فهم أسماء الله الحسنى وربطها بالسلوك اليومي والعبادة." },
+            { q: "ما الفرق بين النقاط ونسبة التقدم؟", a: "النقاط تجمع مكافآت الأنشطة والاختبارات، بينما نسبة التقدم تعكس إتمامك للمحتوى المقرر." },
+            { q: "ماذا أفعل إذا لم تظهر بياناتي فوراً؟", a: "تأكد من حالة الاتصال في الأعلى، ثم أعد إدخال كود الطالب أو حدّث الصفحة." },
+            { q: "كيف أشارك رابط سلسلة مع زميلي؟", a: "من لوحة المعلم يمكنك نسخ الرابط المباشر للسلسلة أو اللعبة وإرساله بسهولة." },
+            { q: "هل تدعم المنصة الإدخال الصوتي؟", a: "نعم، اضغط على أيقونة الميكروفون في شريط الذكاء الاصطناعي للتحدث بالعربية." },
+            { q: "كيف أفرّغ سجل محادثة الذكاء الاصطناعي؟", a: "افتح القائمة العلوية داخل الذكاء الاصطناعي واختر (مسح المحادثات)." },
+            { q: "ما هي لعبة عجلة الأسئلة؟", a: "أداة تفاعلية لاختيار أسئلة عشوائية من السيرة والصحابة أثناء الحصة." },
+            { q: "كيف أستعد للاختبار الأسبوعي؟", a: "راجع ملخصات الدورات، شاهد السلاسل المطلوبة، وحل الأسئلة المقترحة." },
+            { q: "ما المقصود بالتحليل البياني المباشر؟", a: "مزامنة فورية من Firebase لعدد الدورات، الاختبارات، الحضور، والنقاط." },
+            { q: "كيف أعود إلى الواجهة الرئيسية؟", a: "اضغط على زر الأسهم المزدوجة في الأعلى أو اختر العودة للرئيسية من القائمة." },
+            { q: "هل يمكن للمعلم إضافة تصنيف جديد؟", a: "نعم، من لوحة المعلم في قسم المرفقات والمكتبة المصنفة." },
+            { q: "كيف أعمل خطة لقاء تربوي؟", a: "من تبويب مخطط اللقاء في لوحة المعلم يمكنك اختيار قالب جاهز أو تعديل المراحل الأربع." },
+            { q: "ما هي سلسلة قلب يتعافى؟", a: "سلسلة تربوية ونفسية تساعد على التعامل مع الضغوط والأزمات بطرق متوازنة." },
+            { q: "كيف أتحقق من تسجيل خروجي؟", a: "من القائمة الجانبية اختر (تسجيل الخروج) لمسح الجلسة المحلية من الجهاز." },
+            { q: "ما أفضل طريقة لحفظ المعلومات؟", a: "الربط بين الفهم، التلخيص في نقاط، وتطبيق قيمة عملية واحدة بعد كل درس." },
+            { q: "كيف أستخدم الأسئلة المقترحة؟", a: "اضغط على أي سؤال في القائمة أسفل المحادثة ليتم إرساله وعرض إجابته حرفاً بحرف." },
+            { q: "هل تتحدث لوحة الأوائل تلقائياً؟", a: "نعم، بمجرد تحديث نقاط الطلاب في Firebase يُعاد ترتيب أول 10 طلاب." },
+            { q: "ما أهمية قسم التنبيهات؟", a: "يُبقيك على اطلاع بمواعيد الاختبارات، الروابط الجديدة، وملاحظات المشرف." },
+            { q: "كيف أختار الفئة العمرية للمحتوى؟", a: "في لوحة المعلم يوجد فلتر للفئات (ابتدائي، إعدادي، ثانوي، للمربين)." },
+            { q: "ما هي لعبة مطابقة أسماء الله الحسنى؟", a: "لعبة لربط كل اسم بمعناه الصحيح لتثبيت الحفظ والفهم." },
+            { q: "كيف أبدأ جلسة مراجعة سريعة؟", a: "اختر 3 أسئلة من القائمة المقترحة وأجب عنها ذهنياً قبل قراءة الرد." },
+            { q: "هل يمكن طباعة خطة اللقاء؟", a: "نعم، يحتوي مخطط اللقاء في لوحة المعلم على زر طباعة ونسخ للواتساب." },
+            { q: "كيف أتواصل مع الدعم الفني؟", a: "عبر قنوات التواصل المعتمدة للأكاديمية أو من خلال مشرف المجموعة." },
+            { q: "ما معنى (وضع متصل) في الأعلى؟", a: "يعني أن التطبيق مرتبط بنجاح بقاعدة بيانات Firebase Realtime Database." },
+            { q: "كيف أرفع صورة واضحة للملف الشخصي؟", a: "اختر صورة مربعة واضحة وسيتم ضغطها ورفعها تلقائياً على GitHub." },
+            { q: "هل يمكن تعديل الاسم بعد الربط؟", a: "نعم، من صفحة حسابي ثم (تعديل البيانات) مع حفظ التحديث." },
+            { q: "ما فائدة مؤقت المراحل في مخطط الحصة؟", a: "يحسب الوقت المتبقي من إجمالي مدة اللقاء لتنظيم الفقرات." },
+            { q: "كيف أجد السلاسل الخاصة بالصلاة والصيام؟", a: "في لوحة المعلم اختر مسار (حب العبادة والعمل الصالح)." },
+            { q: "هل يدعم الذكاء الاصطناعي تنسيق Markdown؟", a: "نعم، يتم عرض العناوين والقوائم والنصوص المنسقة بوضوح." },
+            { q: "كيف أستفيد من بنك الأنشطة؟", a: "يضم ألعاباً حركية وذهنية وكسر جمود يمكن إضافتها لخطة اللقاء بنقرة." },
+            { q: "ما هو شيت الروابط المركزي؟", a: "جدول يجمع الروابط والمصادر التعليمية في مكان واحد للمعلمين." },
+            { q: "كيف أتابع تقدمي في الدورات؟", a: "من بطاقات الدورات في تبويب الدورات والصفحة الرئيسية." },
+            { q: "هل يمكن نسخ رد واحد من الذكاء الاصطناعي؟", a: "نعم، يوجد زر نسخ أسفل كل رسالة للمساعد الذكي." },
+            { q: "كيف أستمع لرد الذكاء الاصطناعي صوتياً؟", a: "اضغط على أيقونة مكبر الصوت أسفل الرد لتشغيل القراءة الصوتية." },
+            { q: "ما معيار اختيار الطالب المستمر؟", a: "الالتزام المستمر بالحضور والاختبارات وتراكم النقاط الأعلى في الأكاديمية." },
+            { q: "كيف أضيف سؤالاً جديداً لعجلة الصحابة؟", a: "من لوحة المعلم في قسم الألعاب التفاعلية والاختبارات." },
+            { q: "هل يتم حفظ المحادثات على الجهاز؟", a: "نعم، تُحفظ آخر الرسائل محلياً لتسهيل الرجوع إليها." },
+            { q: "ما الخطوة الأولى لطالب جديد؟", a: "ربط الحساب بكود الطالب، استعراض الدورات، وتحديث الصورة الشخصية." },
+            { q: "كيف أتنقل بين أقسام لوحة الطالب؟", a: "عبر الشريط السفلي الثابت (الرئيسية، الدورات، الاختبارات، الحضور، حسابي)." },
+            { q: "كيف أستفيد من هذه المنصة يومياً؟", a: "بتخصيص 15 دقيقة للمراجعة، متابعة الترتيب، وطرح الأسئلة في المساعد الذكي." }
+        ];
+
+        let db = null;
+        let currentUserId = localStorage.getItem('halaqa_user_id') || '';
+        let currentUser = loadLocalProfile();
+        let allCourses = [], allExams = [], attendanceRecords = [], allNotifications = [];
+        let aiMessages = loadAIChat();
+        let aiLoading = false;
+        let suggestedOffset = 0;
+
+        const $ = id => document.getElementById(id);
+        const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+        function toast(msg, ms = 2500) {
+            const el = $('toastBox');
+            el.textContent = msg; el.classList.add('show');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+        }
+
+        (function() {
+            const splash = $('salawatSplash');
+            if (!splash) return;
+            requestAnimationFrame(() => {
+                splash.classList.add('ready');
+                setTimeout(() => { splash.classList.add('hidden'); setTimeout(() => splash.remove(), 400); }, 1200);
+            });
+        })();
+
+        function fadeSwap(hideEl, showEl, displayType = 'block') {
+            if (hideEl && hideEl.style.display !== 'none' && !hideEl.classList.contains('hidden')) {
+                hideEl.style.opacity = '0';
+                setTimeout(() => {
+                    hideEl.style.display = 'none';
+                    if (showEl) { showEl.classList.remove('hidden'); showEl.style.display = displayType; requestAnimationFrame(() => showEl.style.opacity = '1'); }
+                }, 200);
+            } else if (showEl) {
+                showEl.classList.remove('hidden'); showEl.style.display = displayType; requestAnimationFrame(() => showEl.style.opacity = '1');
+            }
+        }
+
+        function initFirebase() {
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+                db = firebase.database();
+                $('netDot').classList.add('ok');
+                $('netText').textContent = 'متصل بـ Firebase';
+                return true;
+            } catch (e) {
+                $('netText').textContent = 'تعذر الاتصال';
+                return false;
+            }
+        }
+
+        function loadLocalProfile() { try { return JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || '{}') || {}; } catch { return {}; } }
+        function saveLocalProfile(d) { try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(d)); } catch {} }
+
+        // رفع الصورة إلى GitHub وإرجاع الرابط فقط (بدون تخزين Base64 في Firebase)
+        async function uploadImageToGitHub(file, targetKey) {
+            const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const safeId = currentUserId || 'guest';
+            const path = `${GITHUB_UPLOAD_CFG.FOLDER}/${safeId}_${targetKey}_${Date.now()}.${ext}`;
+            const base64 = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result).split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+
+            const apiUrl = `https://api.github.com/repos/${GITHUB_UPLOAD_CFG.OWNER}/${GITHUB_UPLOAD_CFG.REPO}/contents/${path}`;
+            const res = await fetch(apiUrl, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${GITHUB_UPLOAD_CFG.TOKEN}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: `Upload student ${targetKey} image`,
+                    content: base64,
+                    branch: GITHUB_UPLOAD_CFG.BRANCH
+                })
+            });
+            if (!res.ok) throw new Error('GitHub upload failed');
+            return `https://cdn.jsdelivr.net/gh/${GITHUB_UPLOAD_CFG.OWNER}/${GITHUB_UPLOAD_CFG.REPO}@${GITHUB_UPLOAD_CFG.BRANCH}/${path}`;
+        }
+
+        function handleImageUpload(fileInputId, targetKey) {
+            const input = $(fileInputId);
+            if (!input) return;
+            input.addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file || !file.type.startsWith('image/')) return toast('⚠️ اختر صورة صالحة');
+                toast('⏳ جاري رفع الصورة...');
+                try {
+                    const url = await uploadImageToGitHub(file, targetKey);
+                    currentUser[targetKey] = url;
+                    saveLocalProfile(currentUser);
+                    renderProfile();
+                    if (db && currentUserId) {
+                        await db.ref(`${DB_PATHS.users}/${currentUserId}/${targetKey}`).set(url);
+                    }
+                    toast('✅ تم رفع الصورة وحفظ الرابط في القاعدة');
+                } catch {
+                    toast('⚠️ تعذر الرفع على GitHub، تحقق من الصلاحيات');
+                }
+                input.value = '';
+            });
+        }
+
+        function renderProfile() {
+            const name = currentUser.name || 'ضيف الأكاديمية';
+            const group = currentUser.group || 'طالب الحلقة';
+            const bio = currentUser.bio || 'مستمر في التعلم والتفوق 🚀';
+            const phone = currentUser.phone || 'غير مسجل';
+            const avatar = currentUser.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=eff6ff&color=2563eb&size=200`;
+
+            $('welcomeTitle').textContent = 'أهلاً ' + name;
+            $('profileDisplayName').textContent = name;
+            $('profileDisplayGroup').textContent = group;
+            $('profileAvatarImg').src = avatar;
+            $('waNameVal').textContent = name;
+            $('waBioVal').textContent = bio;
+            $('waGroupVal').textContent = group;
+            $('waPhoneVal').textContent = phone;
+
+            const coverImg = $('profileCoverImg');
+            if (currentUser.cover) { coverImg.src = currentUser.cover; coverImg.hidden = false; } else { coverImg.hidden = true; }
+
+            const examsCount = Number(currentUser.examsCount || allExams.length || 0);
+            const points = Number(currentUser.totalPoints || 0);
+            const pct = Math.max(0, Math.min(100, Number(currentUser.progress || currentUser.percentage || 0)));
+            const attPresent = attendanceRecords.filter(x => x.present === true || x.status === 'present').length;
+            const attPct = attendanceRecords.length ? Math.round((attPresent / attendanceRecords.length) * 100) : Number(currentUser.attendancePct || 0);
+
+            $('profExamsCount').textContent = examsCount;
+            $('profAvgScore').textContent = pct + '%';
+            $('profTotalPoints').textContent = points;
+            $('profAttendance').textContent = attPct + '%';
+            updateAnalyticsCard({ totalCourses: allCourses.length, examsCount, attendancePct: attPct, points, progressPct: pct });
+        }
+
+        function updateAnalyticsCard({ totalCourses, examsCount, attendancePct, points, progressPct }) {
+            $('kpiTotalCourses').textContent = totalCourses;
+            $('kpiExamsCount').textContent = examsCount;
+            $('kpiAttendance').textContent = attendancePct + '%';
+            $('kpiPoints').textContent = points;
+            $('progressText').textContent = progressPct + '%';
+            $('gaugeCaption').textContent = `مكتمل: ${examsCount} · ${points} نقطة`;
+
+            const C = 263.89;
+            $('gaugeArc').style.strokeDashoffset = C - (C * Math.max(0, Math.min(100, progressPct))) / 100;
+
+            const values = [
+                Math.max(10, Math.round(progressPct * 0.4)),
+                Math.max(18, Math.round(progressPct * 0.65)),
+                Math.max(12, Math.round(progressPct * 0.5)),
+                Math.max(25, Math.round(attendancePct * 0.8)),
+                Math.max(15, progressPct)
+            ];
+            const W = 320, H = 92, padX = 22, topY = 16;
+            const stepX = (W - padX * 2) / (values.length - 1);
+            const coords = values.map((v, i) => [padX + i * stepX, topY + (1 - Math.max(0, Math.min(100, v)) / 100) * (H - topY)]);
+            let lineD = `M ${coords[0][0]} ${coords[0][1]}`;
+            for (let i = 1; i < coords.length; i++) {
+                const [px, py] = coords[i - 1], [cx, cy] = coords[i], mx = (px + cx) / 2;
+                lineD += ` C ${mx} ${py}, ${mx} ${cy}, ${cx} ${cy}`;
+            }
+            $('chartLinePath').setAttribute('d', lineD);
+            $('chartAreaPath').setAttribute('d', `${lineD} L ${coords[coords.length - 1][0]} ${H} L ${coords[0][0]} ${H} Z`);
+            $('chartPoints').innerHTML = coords.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#ffffff" stroke="#3b82f6" stroke-width="2.5" />`).join('');
+        }
+
+        window.openProfileEditor = () => {
+            $('editName').value = currentUser.name || '';
+            $('editBio').value = currentUser.bio || '';
+            $('editGroup').value = currentUser.group || '';
+            $('editPhone').value = currentUser.phone || '';
+            $('profileModal').classList.add('open');
+        };
+        window.closeProfileEditor = () => $('profileModal').classList.remove('open');
+        window.saveProfile = async () => {
+            currentUser = {
+                ...currentUser,
+                name: $('editName').value.trim() || 'ضيف الأكاديمية',
+                bio: $('editBio').value.trim() || 'مستمر في التعلم والتفوق 🚀',
+                group: $('editGroup').value.trim() || 'طالب الحلقة',
+                phone: $('editPhone').value.trim()
+            };
+            saveLocalProfile(currentUser); renderProfile(); closeProfileEditor();
+            if (db && currentUserId) {
+                try { await db.ref(`${DB_PATHS.users}/${currentUserId}`).update(currentUser); toast('✅ تم الحفظ في Firebase'); }
+                catch { toast('⚠️ حُفظ محلياً'); }
+            }
+        };
+
+        window.toggleSidebar = () => $('sidebarOverlay').classList.toggle('open');
+        window.showPage = name => {
+            document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.opacity = '0'; });
+            const target = $(name + 'Page');
+            if (target) { target.classList.add('active'); requestAnimationFrame(() => target.style.opacity = '1'); }
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === name));
+            window.scrollTo(0, 0);
+        };
+        window.openIntegratedPlatform = () => { renderProfile(); fadeSwap($('app-root'), $('integrated-platform'), 'block'); window.scrollTo(0, 0); };
+        window.returnToAcademyHome = () => {
+            const ai = $('aiChatOverlay');
+            if (ai && !ai.classList.contains('hidden')) { window.closeUnifiedAI(); return; }
+            fadeSwap($('integrated-platform'), $('app-root'), 'flex');
+            window.scrollTo(0, 0);
+        };
+
+        // حساب ترتيب أول 10 طلاب وإبراز المركز الأول (الطالب المستمر)
+        function computeTop10(rawUsers) {
+            return rawUsers
+                .map(u => {
+                    const points = Number(u.totalPoints || 0);
+                    const exams = Number(u.examsCount || 0);
+                    const pct = Number(u.percentage || u.progress || 0);
+                    const score = points + exams * 10 + pct;
+                    return { ...u, score, percentage: pct };
+                })
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 10);
+        }
+
+        const placeholderNames = ['أحمد محمود','سارة علي','محمد خالد','فاطمة عمر','يوسف حسن','نور الدين','مريم أحمد','عمر خالد','نورهان سيد','خالد إبراهيم'];
+        function renderLeaderboard(users) {
+            const container = $('leaderboardCards');
+            if (!container) return;
+            const list = (users && users.length) ? computeTop10(users) : placeholderNames.map(n => ({ name: n, totalPoints: 0, examsCount: 0, percentage: 0, isPlaceholder: true }));
+            const cardsHTML = list.map((user, index) => {
+                const isFirst = index === 0;
+                const nameColor = isFirst ? '#b45309' : (index === 1 ? '#475569' : '#1e293b');
+                const avatarSrc = user.avatar || 'IMG_394c00ad-6b06-4025-bd02-973e23e5f38b.jpg';
+                return `
+                <div class="leaderboard-card" style="opacity:${user.isPlaceholder ? '0.65' : '1'};">
+                    ${isFirst ? '<div class="rank-1-crown">👑 المركز الأول • مستمر</div>' : ''}
+                    <div style="position:relative;display:inline-block;margin-bottom:8px;width:124px;height:124px;">
+                        <img src="${escapeHtml(avatarSrc)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;border:${isFirst ? '3px solid #f59e0b' : '2px solid #e2e8f0'};"
+                             onerror="this.src='IMG_394c00ad-6b06-4025-bd02-973e23e5f38b.jpg';" alt="user" />
+                    </div>
+                    <div style="font-size:13px;font-weight:800;color:${nameColor};">${escapeHtml(user.name || 'طالب')}</div>
+                    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:10px;color:#64748b;font-weight:600;">
+                        <span>📝 ${user.examsCount || 0}</span>|<span>🏅 ${index + 1}</span>|<span>⭐ ${user.totalPoints || 0}</span>|<span style="color:#0284c7;">${user.percentage || 0}%</span>
+                    </div>
+                </div>`;
+            }).join('');
+            container.innerHTML = cardsHTML + cardsHTML;
+        }
+
+        // الذكاء الاصطناعي: 50 سؤالاً مقترحاً تحت بعضها + تأثير الكتابة حرف بحرف
+        function loadAIChat() { try { return JSON.parse(localStorage.getItem(AI_STORAGE_KEY) || '[]'); } catch { return []; } }
+        function saveAIChat() { try { localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiMessages.slice(-40))); } catch {} }
+        function safeMarkdownParse(text) {
+            try { return typeof marked !== 'undefined' ? marked.parse(text) : escapeHtml(text).replace(/\n/g, '<br>'); }
+            catch { return escapeHtml(text).replace(/\n/g, '<br>'); }
+        }
+
+        function renderSuggestedQuestions() {
+            const list = $('aiSuggestedList');
+            if (!list) return;
+            const batch = AI_FAQ_50.slice(suggestedOffset, suggestedOffset + 6);
+            list.innerHTML = batch.map((item, i) =>
+                `<button type="button" class="suggested-item" onclick="window.askSuggested(${suggestedOffset + i})">${suggestedOffset + i + 1}. ${escapeHtml(item.q)}</button>`
+            ).join('');
+        }
+        window.cycleSuggestedBatch = () => {
+            suggestedOffset = (suggestedOffset + 6) % AI_FAQ_50.length;
+            renderSuggestedQuestions();
+        };
+        window.askSuggested = idx => {
+            const item = AI_FAQ_50[idx];
+            if (!item) return;
+            sendAIQuestion(item.q, item.a);
+        };
+
+        function renderAIChatMessages(streamingText = '') {
+            const inner = $('ai-messages-inner');
+            const hero = $('aiHeroBg');
+            const box = $('aiChatMessages');
+            if (!inner) return;
+            if (hero) hero.style.display = (aiMessages.length || streamingText) ? 'none' : 'flex';
+
+            let html = aiMessages.map((m, idx) => {
+                if (m.role === 'user') {
+                    return `<div class="w-full flex justify-end mb-5"><div style="background:#e8f0fe;color:#172033;border-radius:22px;padding:12px 18px;max-width:85%;font-size:15px;font-weight:800;border:1px solid #cbd5e1;">${escapeHtml(m.text)}</div></div>`;
+                }
+                return `<div class="ai-card mb-7"><div class="ai-prose text-[15px] text-right">${safeMarkdownParse(m.text)}</div><div class="flex items-center mt-2 text-slate-500 gap-1"><button onclick="window.aiChatCopyOne(${idx})" class="p-2 rounded-full hover:bg-slate-200/70 bg-transparent" title="نسخ"><i data-lucide="copy" class="w-4 h-4"></i></button><button onclick="window.aiChatSpeak(${idx})" class="p-2 rounded-full hover:bg-slate-200/70 bg-transparent" title="استماع"><i data-lucide="volume-2" class="w-4 h-4"></i></button></div></div>`;
+            }).join('');
+
+            if (aiLoading) {
+                html += `<div class="ai-card mb-6"><div class="ai-prose text-[15px] text-right">${safeMarkdownParse(streamingText || '⏳ جاري الكتابة...')}</div></div>`;
+            }
+            inner.innerHTML = html;
+            if (window.lucide) lucide.createIcons();
+            if (box) box.scrollTop = box.scrollHeight;
+        }
+
+        async function typeWriterReply(fullText) {
+            aiLoading = true;
+            let current = '';
+            for (let i = 0; i < fullText.length; i++) {
+                current += fullText[i];
+                renderAIChatMessages(current);
+                await new Promise(r => setTimeout(r, 14));
+            }
+            aiLoading = false;
+            aiMessages.push({ role: 'model', text: fullText });
+            saveAIChat();
+            renderAIChatMessages();
+        }
+
+        async function sendAIQuestion(text, presetAnswer = null) {
+            if (!text || aiLoading) return;
+            aiMessages.push({ role: 'user', text });
+            saveAIChat();
+            aiLoading = true;
+            renderAIChatMessages('');
+
+            if (presetAnswer) {
+                await typeWriterReply(presetAnswer);
+                return;
+            }
+
+            const matched = AI_FAQ_50.find(item => text.includes(item.q.slice(0, 12)) || item.q.includes(text));
+            if (matched) {
+                await typeWriterReply(matched.a);
+                return;
+            }
+
+            try {
+                const res = await fetch(NG_BRIDGE_URL, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: text })
+                });
+                const data = await res.json().catch(() => ({}));
+                await typeWriterReply(data.answer || data.error || 'يمكنك اختيار أحد الأسئلة الـ 50 المقترحة بالأسفل للمساعدة السريعة.');
+            } catch {
+                await typeWriterReply('⚠️ تعذر الاتصال بالخادم، جرّب أحد الأسئلة المقترحة في الأسفل.');
+            }
+        }
+
+        window.openUnifiedAI = () => {
+            const ov = $('aiChatOverlay');
+            ov.classList.remove('hidden'); ov.style.display = 'flex';
+            renderSuggestedQuestions(); renderAIChatMessages();
+            requestAnimationFrame(() => ov.style.opacity = '1');
+        };
+        window.closeUnifiedAI = () => {
+            const ov = $('aiChatOverlay'); ov.style.opacity = '0';
+            setTimeout(() => { ov.classList.add('hidden'); ov.style.display = 'none'; }, 220);
+        };
+        window.aiChatCopyOne = async idx => { try { await navigator.clipboard.writeText(aiMessages[idx].text); toast('✅ تم النسخ'); } catch {} };
+        window.aiChatCopyAll = async () => {
+            if (!aiMessages.length) return;
+            try { await navigator.clipboard.writeText(aiMessages.map(m => `${m.role === 'user' ? 'أنت' : 'المساعد'}: ${m.text}`).join('\n\n')); toast('✅ تم نسخ المحادثة'); } catch {}
+        };
+        window.aiChatSpeak = idx => {
+            if (!window.speechSynthesis || !aiMessages[idx]) return;
+            const u = new SpeechSynthesisUtterance(aiMessages[idx].text); u.lang = 'ar-EG'; speechSynthesis.cancel(); speechSynthesis.speak(u);
+        };
+        window.aiChatClear = () => { aiMessages = []; saveAIChat(); renderAIChatMessages(); };
+        window.aiChatSend = () => {
+            const input = $('aiChatInput'); const text = input.value.trim();
+            if (!text) return; input.value = ''; input.style.height = 'auto';
+            sendAIQuestion(text);
+        };
+
+        window.loginByCode = async () => {
+            const code = $('accessCode').value.trim();
+            if (!code || !db) return toast('⚠️ أدخل كود الطالب');
+            const snap = await db.ref(`${DB_PATHS.accessCodes}/${code}`).once('value');
+            const rec = snap.val();
+            if (!rec || !rec.userId) return toast('❌ الكود غير صحيح');
+            currentUserId = String(rec.userId);
+            localStorage.setItem('halaqa_user_id', currentUserId);
+            $('loginModal').classList.remove('open');
+            loadFirebaseData();
+            toast('✅ تم ربط الحساب');
+        };
+        window.logoutLocal = () => { localStorage.removeItem('halaqa_user_id'); currentUserId = ''; currentUser = {}; saveLocalProfile({}); renderProfile(); toast('تم تسجيل الخروج'); };
+        const toArray = obj => obj ? Object.entries(obj).map(([id, v]) => ({ id, ...(v || {}) })) : [];
+
+        function loadFirebaseData() {
+            if (!db) return;
+            db.ref(DB_PATHS.courses).on('value', s => {
+                allCourses = toArray(s.val());
+                $('coursesList').innerHTML = allCourses.map(c => `<article class="item-card"><h3>${escapeHtml(c.title || 'دورة')}</h3><p>${escapeHtml(c.description || '')}</p></article>`).join('') || '<div class="empty" style="grid-column:1/-1">لا توجد دورات.</div>';
+                $('homeCourses').innerHTML = allCourses.slice(0, 2).map(c => `<article class="item-card"><h3>${escapeHtml(c.title || 'دورة')}</h3><p>${escapeHtml(c.description || '')}</p></article>`).join('') || '<div class="empty" style="grid-column:1/-1">لا توجد دورات.</div>';
+                renderProfile();
+            });
+            db.ref(DB_PATHS.quizzes).on('value', s => {
+                allExams = toArray(s.val());
+                $('examsList').innerHTML = allExams.map(q => `<article class="item-card"><h3>${escapeHtml(q.title || 'اختبار')}</h3><p>${escapeHtml(q.description || '')}</p></article>`).join('') || '<div class="empty" style="grid-column:1/-1">لا توجد اختبارات.</div>';
+                renderProfile();
+            });
+            db.ref(DB_PATHS.notifications).on('value', s => {
+                allNotifications = toArray(s.val());
+                $('notificationsList').innerHTML = allNotifications.map(n => `<article class="item-card"><h3>${escapeHtml(n.title || 'تنبيه')}</h3><p>${escapeHtml(n.body || '')}</p></article>`).join('') || '<div class="empty" style="grid-column:1/-1">لا توجد تنبيهات.</div>';
+            });
+            if (currentUserId) {
+                db.ref(`${DB_PATHS.users}/${currentUserId}`).on('value', s => {
+                    if (s.val()) { currentUser = { ...currentUser, ...s.val() }; saveLocalProfile(currentUser); renderProfile(); }
+                });
+                db.ref(`${DB_PATHS.attendance}/${currentUserId}`).on('value', s => { attendanceRecords = toArray(s.val()); renderProfile(); });
+            }
+            db.ref(DB_PATHS.leaderboard).on('value', s => renderLeaderboard(toArray(s.val())));
+        }
+
+        $('ai-menu-button').addEventListener('click', () => {
+            const m = $('ai-dropdown-menu');
+            const hidden = m.classList.contains('ai-menu-hidden');
+            m.classList.toggle('ai-menu-hidden', !hidden);
+            m.classList.toggle('ai-menu-visible', hidden);
+        });
+        $('aiChatInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.aiChatSend(); }
+        });
+        $('ai-mic-button').addEventListener('click', () => {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) return toast('⚠️ المتصفح لا يدعم الصوت');
+            const r = new SR(); r.lang = 'ar-EG';
+            r.onresult = e => { $('aiChatInput').value = e.results[0][0].transcript; };
+            r.start();
+        });
+
+        handleImageUpload('avatarFileInput', 'avatar');
+        handleImageUpload('coverFileInput', 'cover');
+        renderLeaderboard([]);
+        renderProfile();
+        if (initFirebase()) loadFirebaseData();
+        if (window.lucide) lucide.createIcons();
+    </script>
 </body>
 </html>
